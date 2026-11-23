@@ -1,0 +1,1839 @@
+\documentclass[11pt]{article}
+
+% Packages
+\usepackage{amsmath, amssymb, amsthm, comment, hyperref, tikz-cd, url, ytableau}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\usepackage[backend=biber,style=authoryear]{biblatex}
+\addbibresource{references.bib}
+
+% Theorem Environments
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{exercise}[definition]{Exercise}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{corollary}[definition]{Corollary}
+\newtheorem{remark}[definition]{Remark}
+\newtheorem{example}[definition]{Example}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{disclaimer}[definition]{Disclaimer}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{aside}[definition]{Aside}
+
+\theoremstyle{plain}
+
+
+\theoremstyle{remark}
+
+% Title Info
+\title{Introduction to Tensors and Multilinear Algebra}
+\author{Steven Speck}
+\date{December 1, 2025}
+
+\begin{document}
+
+\maketitle
+
+\textbf{DISCLAIMER: THESE NOTES ARE VERY MUCH A WORK IN PROGRESS AND PROBABLY HAVE A LOT OF MISTAKES!!}
+
+\tableofcontents
+
+\section{Introduction}
+
+These notes aim to give a self-contained, rigorous introduction to tensors for a physics audience. Tensors are one of the most elusive concepts for physics students, and I struggled to understand them for a long time. I felt that physics definitions were too unrigorous, and math definitions were unrelated to what I needed for my physics classes.\\
+\indent I believe one of the hurdles of understanding tensors are the three, at first seemingly unrelated, main definitions: a multilinear map, a multi-dimensional array, and an element of an abstract ``tensor product" of vector spaces. These notes hope to unite at least the first two of these definitions emphasizing basis-independence, give a brief introduction to the third in Remark~\ref{abstract}, and provide context with metrics, exterior algebra, and representation theory.
+
+\section{Preliminaries}
+
+\begin{definition}(Vector Space)
+Let $F$ be a field. While a field has a technical definition, the reader may restrict herself to the familiar notion of $F=\mathbb{R}$ for \emph{real} vector spaces and $F=\mathbb{C}$ for \emph{complex} vector spaces. All vector spaces in this document will be finite-dimensional and over a fixed field $F$\footnote{We will also add the technicality that $\text{char}F=0$.}.\\
+\indent A \emph{vector space} over $F$ is a set $V$ together with two operations:
+\begin{enumerate}[label=(\alph*)]
+    \item \emph{Vector addition}: $+: V \times V \to V$, $(u,v) \mapsto u+v$,
+    \item \emph{Scalar multiplication}: $\cdot: F \times V \to V$, $(\alpha,v) \mapsto \alpha v$,
+\end{enumerate}
+satisfying the following axioms for all $u,v,w \in V$ and $\alpha,\beta \in F$:
+\begin{enumerate}[label=(\roman*)]
+    \item $u + v = v + u$ (commutativity)
+    \item $(u + v) + w = u + (v + w)$ (associativity)
+    \item There exists $0 \in V$ such that $v + 0 = v$ (additive identity)
+    \item For each $v \in V$, there exists $-v \in V$ such that $v + (-v) = 0$ (additive inverse)
+    \item $\alpha (v + w) = \alpha v + \alpha w$ (distributivity over vector addition)
+    \item $(\alpha + \beta) v = \alpha v + \beta v$ (distributivity over scalar addition)
+    \item $(\alpha \beta) v = \alpha (\beta v)$ (compatibility of scalar multiplication)
+    \item $1 \cdot v = v$ (identity scalar)
+\end{enumerate}
+\end{definition}
+
+\begin{definition}(Subspace)
+A \emph{subspace} of a vector space $V$ is a subset $W\subset V$ which satisfies the laws of a vector space under the same addition and scalar multiplication operations. The subset $V\subset V$ and $\{0\}\subset V$ are vector subspaces,
+\end{definition}
+
+\begin{definition}(Direct Product) Let $V_1, V_2, \dots, V_n$ be vector spaces over the same field $F$. The \emph{direct product} is the set
+\[
+V_1 \times \cdots \times V_n = \{ (v_1, v_2, \dots, v_n) \mid v_i \in V_i \},
+\]
+with operations defined componentwise:
+\[
+(v_1, \dots, v_n) + (w_1, \dots, w_n) = (v_1 + w_1, \dots, v_n + w_n),
+\]
+\[
+\alpha \cdot (v_1, \dots, v_n) = (\alpha v_1, \dots, \alpha v_n), \quad \alpha \in F.
+\]
+It can be checked that this operation is canonically associative and commutative. When taking direct products of a vector space with itself, we may write $\underbrace{V\times\dots\times V}_{k} \equiv V^k$
+\end{definition}
+
+\begin{remark}(Direct Sum)\label{ds1}
+In finite dimensions, the direct product ``$\times$" can be written as ``$\oplus$" and they mean the same thing. The distinction is in infinite dimensions where an element of $\bigoplus\limits_{i\in\Lambda}V_i$ can only have finitely many nonzero components for any (possibly infinite) index set $\Lambda$.\\
+\indent In the presence of a norm, another common definition is that the sum of the components' squared norms must converge.
+\end{remark}
+
+\begin{exercise}
+Check that a direct product of vector spaces is a vector space.
+\end{exercise}
+
+\begin{definition}(Linear Independence)
+Let $V$ be a vector space over a field $F$, and let $\{v_1, \dots, v_n\} \subset V$.  
+These vectors are said to be \emph{linearly-independent} if
+\[
+\alpha^1 v_1 + \cdots + \alpha^n v_n = 0 \implies \alpha^1 = \cdots = \alpha^n = 0
+\]
+for all scalars $\alpha^1, \dots, \alpha^n \in F$.
+\end{definition}
+
+\begin{definition}(Basis)
+A set of vectors $\{\mathbf{b}_1, \dots, \mathbf{b}_n\} \subset V$ is a \emph{basis} of $V$ if
+\begin{enumerate}
+    \item the vectors are linearly-independent, and
+    \item they \emph{span} $V$, i.e., every $v \in V$ can be written as
+    \[
+    v = c^1 \mathbf{b}_1 + \cdots + c^n \mathbf{b}_n
+    \]
+    for some scalars $c^1, \dots, c^n \in F$.
+\end{enumerate}
+The important property of bases is that given a basis $\{\mathbf{b}_1, \dots, \mathbf{b}_n\}$ of $V$, an arbitrary vector $u\in V$ may be \emph{uniquely} expressed as a so-called \emph{linear combination} of basis vectors $u=c^1\mathbf{b}_1+\dots+c^n\mathbf{b}_n$ where $c^1,\dots,c^n\in F$ are unique to $u$.
+\end{definition}
+
+\begin{definition}(Dimension)
+If $V$ has a finite basis consisting of $n$ vectors, we say $V$ is \emph{finite-dimensional} and define
+\[
+\dim V = n.
+\]
+If no finite basis exists, we say $V$ is \emph{infinite-dimensional}.
+\end{definition}
+
+\begin{exercise}
+Check that the dimension of a vector space is well-defined.
+\end{exercise}
+
+\begin{exercise}
+Check that $\dim(V_1\times V_2)=\dim V_1+\dim V_2$
+\end{exercise}
+
+\section{Mathematics of Tensors}
+
+\begin{definition}(Linearity)
+A \emph{linear map} on a vector spaces $V$ to a vector space $W$ is a function $f:V\rightarrow W$ such that $f(au+bv)=af(u)+bf(v)$ for $a,b\in k$ and $u,v\in V$.
+\end{definition}
+
+\begin{definition}(Multilinearity)
+A \emph{multilinear map} on a vector space $V_1\times\cdots\times V_n$ to a vector space $W$ is a function $f:V_1\times\cdots\times V_n\rightarrow W$ such that $f(u_1,\dots,au_i+bv_i,\dots,u_n)=af(u_1,\dots,u_i,\dots,u_n)+bf(u_1,\dots,v_i,\dots,u_n)$ for all $i$ where $a,b\in k$ and $u_i,v_i\in V_i$.
+\end{definition}
+
+\begin{exercise}
+Show that a multilinear map $f$ evaluates to $0$ if any of its arguments are $0$.
+\end{exercise}
+
+\begin{definition}(Dual Space)
+The \emph{dual} space $V^*$ of a vector space $V$ is the space of linear maps $f:V\rightarrow F$. The elements of the dual space are commonly called \emph{covectors}.
+\end{definition}
+
+\begin{exercise}
+Convince yourself that $V^*$ is a vector space over $F$ with addition and scalar multiplication defined such that for $\alpha,\beta\in V^*$ and $c,d\in F$, $(c\alpha+d\beta)(v) = c\alpha(v)+d\beta(v)$.
+\end{exercise}
+
+\begin{proposition}(Dual Basis)\label{prop0}
+For a vector space $V$ with basis $\{\mathbf{b}_1,\dots,\mathbf{b}_n\}$, $V^*$ admits a \emph{dual} basis (or \emph{cobasis}) which we will denote $\{\pmb{\omega}^1,\dots,\pmb{\omega}^n\}$ such that $\pmb{\omega}^i(\mathbf{b}_j)=\delta^i_j$ where $\delta^i_j$ is the Kronecker delta symbol defined by \[
+\delta^i_j =
+\begin{cases}
+1 & \text{if } i = j,\\
+0 & \text{if } i \neq j.
+\end{cases}
+\] 
+Note that the superscripts denote an upper index and are \emph{not} exponentiation.
+
+\begin{proof}\quad
+\begin{enumerate}
+    \item (Linear Independence) Suppose $f(v)=(c_1\pmb{\omega}^1+\dots+c_2\pmb{\omega}^n)(v)=0$ for all $v\in V$ (which is to say $\omega$ is the zero element of $V^*$). $v$ may be split into its basis by $v=d^1\mathbf{b}_1+\dots+d^n\mathbf{b}_n$ for some constants $d^1,\dots,d^n\in F$. Then $(c_1\pmb{\omega}^1+\dots+c_2\pmb{\omega}^n)(v)=(c_1\pmb{\omega}^1+\dots+c_2\pmb{\omega}^n)(d^1\mathbf{b}_1+\dots+d^n\mathbf{b}_n)=\sum_{i,j} c_id^j\omega^i(v_j)$ where in the last step we used linearity. Using the definition of the dual basis, $\sum_{i,j} c_id^j\pmb{\omega}^i(\mathbf{b}_j) = c_1d^1\pmb{\omega}^1(\mathbf{b}_1)+\dots+c_nd^n\pmb{\omega}^n(\mathbf{b}_n)=c_1d^1+\dots+c_nd^n$. Since $f(v)=0$ for all $v\in V$, we may choose $v=\mathbf{b}_i$ and see that $f(v)=c_i\pmb{\omega}^i(\mathbf{b}_i)=c_i=0$. Doing this for all $1\leq i\leq n$ gives $c_1=\dots=c_n=0$, so $\{\pmb{\omega}^1,\dots,\pmb{\omega}^n\}$ are linearly-independent.
+    \item (Spanning Property) Consider $f\in V^*$. Any $v\in V$ may be expanded in its basis and by linearity, $f(v)=f(c^1\mathbf{b}_1+\dots+c^n\mathbf{b}_n)=c^1f(\mathbf{b}_1)+\dots+c^nf(\mathbf{b}_n)$. By allowing ourselves to multiply by $1$ and add by $0$, $c^1f(\mathbf{b}_1)+\dots+c^nf(\mathbf{b}_n)=\sum_{i}c^if(\mathbf{b}_i)\pmb{\omega}^i(\mathbf{b}_i)=\sum_{i,j} c^if(\mathbf{b}_j)\pmb{\omega}^j(\mathbf{b}_i)$, and we conclude $f=f(\mathbf{b}_1)\pmb{\omega}^1+\dots+f(\mathbf{b}_n)\pmb{\omega}^n$.
+\end{enumerate}
+\end{proof}
+\end{proposition}
+
+\begin{corollary}
+$\dim V^*=\dim V$
+\end{corollary}
+
+\begin{remark}(Upper and Lower Indexing)
+The important purpose of upper and lower indexing will be apparent later, but for now, take it as a type-checking convenience such that vectors are given a lower index and covectors are given an upper index. We also enforce that coefficients of covectors are given lower indices and coefficients of vectors are given upper indices.
+\end{remark}
+
+\begin{remark}(Infinite Dimensions)
+The story for infinite-dimensional vector spaces is more complicated and will not be discussed here. For one thing, the dual ``basis" of an infinite dimensional vector space does not satisfy the spanning property and so isn't actually a basis.
+\end{remark}
+
+\begin{definition}(Tensor)
+A \emph{tensor T} of \emph{degree n} on a vector space $V$ is a multilinear map
+\[
+T:V^{s_1}\times\dots\times V^{s_n}\rightarrow F
+\]
+where $s_i\in\{*,\varnothing\}$. Here we denote $V^\varnothing\equiv V$.\\
+If $l$ is the number of $s_i$ that are $*$ and $k$ is the number of $s_i$ that are $\varnothing$, we say $T$ has \emph{rank} $(l,k)$ ($T$ is a $(l,k)$-tensor).\\
+A tensor is called \emph{contravariant} if $s_i=*$ for all $i$ and is called \emph{covariant} if $s_i=\varnothing$ for all $i$.\\
+By convention, a degree 0 tensor is a scalar $\alpha\in F$.
+\end{definition}
+
+\begin{remark}
+The reader may have seen before that a $(l,k)$-tensor looks more like
+\[
+T:\underbrace{V^*\times \cdots \times V^*}_{l}\times \underbrace{V \times \cdots \times V}_{k}\rightarrow F
+\]
+In some contexts, this is all you need, but in physics practice, tensors are often not treated like this when indices can be raised or lowered.
+\end{remark}
+
+\begin{exercise}\label{vp}
+Check that tensors of the same rank form a vector space.
+\end{exercise}
+
+\begin{remark}(Double Dual)\label{doubledual}
+We know that for $\omega\in V^*$, $\omega$ is a map $\omega:V\rightarrow F$ making it a $(0,1)$-tensor. In fact, an element $v\in V$ may also be interpreted as a map
+$$
+\begin{aligned}
+    \hat{v}:V^* &\to F \\
+    \omega &\mapsto \omega(v)
+\end{aligned}
+$$
+making it a $(1,0)$-tensor. One may check that this map is linear and thus a (contravariant) tensor. This begs the interpretation of $v$ as corresponding to an element of the \emph{double dual} space $(V^*)^*$.\\
+\indent It is important to note here that there exists no analogous basis-independent bijection between $V$ and $V^*$. We may abuse notation and identify the map $\hat{v}$ with $v$ itself.
+\end{remark}
+
+\begin{exercise}
+Show that the assignment of $V$ to $(V^*)^*$ in Remark~\ref{doubledual} is a linear bijection. Note that this is often not the case when $V$ is infinite-dimensional!
+\end{exercise}
+
+\begin{exercise}
+Show that a map $f:V^*\to F$ corresponds to a vector $v=f(\pmb{\omega}^1)\mathbf{b}_1+\dots+f(\pmb{\omega}^n)\mathbf{b}_n$ in the construction of Remark~\ref{doubledual} for any basis $\{\mathbf{b}_1,\dots,\mathbf{b}_n\}\in V$ and its dual basis $\{\pmb{\omega}^1,\dots,\pmb{\omega}^n\}\in V^*$. Similarly, show that a map $g:V\to F$ corresponds to the covector $\alpha=g(\mathbf{b}_1)\pmb{\omega}^1+\dots+g(\mathbf{b}_n)\pmb{\omega}^n$.
+\end{exercise}
+
+\begin{definition}(Insertion)
+Given a tensor $T:V^{s_1}\times\cdots\times V^{s_n}\to F$ define the \emph{insertion} of $T$ with respect to $X\in V^{s_1}$ to be the new tensor
+\[
+\begin{aligned}
+\iota_XT:V^{s_2}\times\cdots\times V^{s_n} &\to F \\
+(v_2,\dots,v_n) &\mapsto T(X,v_2,\dots,v_n)
+\end{aligned}
+\]
+We may also use the more general notation $T(X,\pmb{\cdot},\dots,\pmb{\cdot})$ where ``$\pmb{\cdot}$" denotes a free argument. Note that for a rank $(1,1)$-tensor $T:V^*\times V\to F$ and $v\in V$, $\omega\in V^*$,  $T(\omega,\pmb{\cdot})$ is a vector and $T(\pmb{\cdot},v)$ is a covector.
+\end{definition}
+
+\begin{exercise}
+Show that $T(v,\omega)=\omega(T(v,\pmb{\cdot}))=\hat{v}(T(\pmb{\cdot},\omega))$. Indeed, this works for any two arguments of arbitrary rank tensors.
+\end{exercise}
+
+\begin{definition}(Tensor Product)
+Let $T$ be a multilinear map on $V_1\times\dots\times V_k$ and let $Q$ be a multilinear map on $W_1\times\dots\times W_l$. The \emph{tensor product} $T\otimes Q$ is a map
+\[
+T \otimes Q :
+V_1 \times \cdots \times V_k \times 
+W_1 \times \cdots \times W_l
+\rightarrow F 
+\]
+defined by
+$
+(T\otimes Q)(v_1,\dots,v_k,w_1,\dots,w_l)=T(v_1,\dots,v_k,)Q(w_1,\dots,w_l)$. It may be checked that the map is multilinear, the tensor product is associative, and the tensor product of a $(l,k)$-tensor and a $(r,s)$-tensor is a $(l+r,k+s)$-tensor. By convention, for $\alpha\in F$, we define $T\otimes\alpha\equiv\alpha T$.
+\end{definition}
+
+\begin{exercise}
+In the context of Exercise~\ref{vp}, check the tensor product is multilinear.
+\end{exercise}
+
+\begin{definition}(Simple Tensors)
+It seems worthwhile to ask if a tensor $T:V^*\times\dots\times V^*\times V\times\dots\times V\to F$ \footnote{For notational simplicity, $T$ is expressed with all dual arguments to the left, but this is not required.\label{repeat}} may be expressed as a tensor product of degree 1 tensors. Indeed, if a tensor $T=\omega^1\otimes\omega^2\otimes\dots\otimes v_1\otimes v_2\otimes\dots$, we say $T$ is a \emph{simple} tensor.\\
+\indent It's extremely important to note that NOT ALL TENSORS ARE SIMPLE. However, it is true (Exercise~\ref{simp}) that any tensor $T$ may be expressed as a finite sum of simple tensors $T=\sum_i^n\omega^1_{(i)}\otimes\omega^2_{(i)}\otimes\dots\otimes v_{1}^{(i)}\otimes v_{2}^{(i)}\otimes\cdots$. This is to say that simple tensors form a basis for the tensor product of vector spaces (Remark~\ref{abstract}).
+\end{definition}
+
+\begin{theorem}(Simplicity Criterion)\label{segre}
+Let $v_i$ and $w_i$ denote a vector or covector depending on the slot of $T$ it's in. A tensor is simple if and only if
+$$T(v_1,\dots,v_i,\dots)
+T(w_1,\dots,w_i,\dots)
+=T(v_1,\dots,w_i,\dots)
+T(w_1,\dots,v_i,\dots)$$
+for all $i$.
+
+\begin{proof}
+Let $f^i$ denote a covector (resp. vector) if the $i$'th slot of $T$ takes in a vector (resp. covector)
+\begin{enumerate}
+\item (Necessary) By definition of simplicity, there exists $\{f^1,\dots,f^n\}$ such that $T(v_1,\dots,v_n)
+=f^1(v_1)\cdots f^n(v_n)$. We have
+\begin{align*}
+T(v_1,\dots,v_i,\dots)
+=f^1(v_1)\cdots f^i(v_i)\cdots \nonumber\\
+T(w_1,\dots,w_i,\dots)
+=f^1(w_1)\cdots f^i(w_i)\cdots \nonumber\\
+T(v_1,\dots,w_i,\dots)
+=f^1(v_1)\cdots f^i(w_i)\cdots \nonumber\\
+T(w_1,\dots,v_i,\dots)
+=f^1(w_1)\cdots f^i(v_i)\cdots \nonumber
+\end{align*}
+It follows that
+\begin{align*}
+\frac{T(v_1,\dots,v_i,\dots)
+T(w_1,\dots,w_i,\dots)
+}{
+T(v_1,\dots,w_i,\dots)T(w_1,\dots,v_i,\dots)}=1 \nonumber
+\end{align*}
+which gives the desired condition.
+\item (Sufficient)
+Choose any $u\in V$ and $\omega\in V^*$ such that \footref{repeat}$T(\omega,\dots,\omega,u,\dots,u)\ne 0$ (If this is impossible, $T$ is identically zero and is obviously a simple tensor).\\
+\indent Let $$f^p=
+\begin{cases}
+T(\pmb{\cdot},\omega,\dots,\omega,u,\dots,u)/T(\omega,\dots,\omega,u,\dots,u)^{n-1} & \text{if } p=1,\\
+T(\omega,\dots,\underbrace{\boldsymbol{\cdot}}_{\scriptstyle p\text{-th slot}},\dots,u) & \text{if } p\ne 1.
+\end{cases}$$
+\indent Then we have:
+\begin{flushleft}
+\[
+\begin{aligned}
+& f^1(v_1)\cdots f^n(v_n) & \\
+&\quad = \frac{1}{T(\omega,\dots,\omega,u,\dots,u)^{n-1}} 
+    T(v_1,\omega,\dots,\omega,u,\dots,u) 
+    T(\omega,v_2,\omega,\dots,u,\dots,u)\cdots 
+    T(\omega,\dots,\omega,u,\dots,v_n) & \\
+&\quad = \frac{1}{T(\omega,\dots,\omega,u,\dots,u)^{n-1}} 
+    T(v_1,v_{2},\dots,v_n) 
+    T(\omega,\dots,\omega,u,\dots,u)\cdots 
+    T(\omega,\dots,\omega,u,\dots,u) & \\
+&\quad = \frac{1}{T(\omega,\dots,\omega,u,\dots,u)^{n-1}} 
+    T(v_1,\dots,v_n) 
+    T(\omega,\dots,\omega,u,\dots,u)^{n-1} & \\
+&\quad = T(v_1,\dots,v_n) &
+\end{aligned}
+\]
+\end{flushleft}
+\end{enumerate}
+\end{proof}
+\end{theorem}
+
+\begin{proposition}
+The $f^i$'s of Theorem~\ref{segre} are unique up to a constant.
+\begin{proof}
+Suppose $T(v_1,\dots,v_n)=f^1(v_1)\cdots f^n(v_n)=g^1(v_1)\cdots g^n(v_n)$ for all $v_1,\dots,v_n\in V$. Then we have $f^p=T(\omega,\dots,\pmb{\cdot},\dots,u)=g^1(\omega)\cdots g^p(\pmb{\cdot})\cdots g^n(u)$, and we conclude\\ $g^p=f^p/\big(\,g^1(\omega)\cdots g^{p-1}(x)g^{p+1}(x')\cdots g^n(u)\,\big)$ where $x$ and $x'$ are either $u$ or $\omega$ depending on the slot $p$.
+\end{proof}
+\end{proposition}
+
+\begin{exercise}\label{simp}
+In some basis, express an arbitrary tensor $T$ as a finite sum of simple tensors.
+\end{exercise}
+
+\begin{proposition}\label{trace}
+Let $\{\alpha^{(i)}\}_{i=1}^n,\{\beta^{(i)}\}_{i=1}^m\in V^*$ and $\{u_{(i)}\}_{i=1}^n,\{w_{(i)}\}_{i=1}^m\in V$ such that\\[2mm] $\sum_i^n\alpha^{(i)}(v)\gamma(u_{(i)})=\sum_i^m\beta^{(i)}(v)\gamma(w_{(i)})$ for all $v\in V$ and $\gamma\in V^*$, then $\sum_i^n\alpha^{(i)}(u_{(i)})=\sum_i^m\beta^{(i)}(w_{(i)})$.
+
+\begin{proof} Let $\mathbf{b}$ be a basis of $V$ and $\pmb{\omega}$ its dual. $\sum_i^n\alpha^{(i)}(u_{(i)})=\sum_i^n(\sum_j\alpha^{(i)}_j\pmb{\omega}^j)(\sum_ku_{(i)}^k\mathbf{b}_k)=\sum\limits_{i,j}\alpha^{(i)}_ju_{(i)}^j=\sum\limits_{i,j}\alpha^{(i)}(\mathbf{b}_j)\pmb{\omega}^j(u_{(i)})=\sum\limits_{i,j}\beta^{(i)}(\mathbf{b}_j)\pmb{\omega}^j(w_{(i)})=\sum_i\beta^{(i)}(w_{(i)})$
+\end{proof}
+\end{proposition}
+
+\begin{definition}(Trace)
+By Exercise~\ref{simp}, a $(1,1)$-tensor $T$ may be expressed as a finite sum $T=\sum_i\alpha^i\otimes v_i$. While this sum is certainly not unique, Proposition~\ref{trace} implies the value $\sum_i\alpha^i(v_i)$ is well-defined. We define this quantity to be the \emph{trace} of $T$ and denote it $\text{tr}\,T\equiv\sum_i\alpha^i(v_i)$.
+\end{definition}
+
+\begin{exercise}
+    Verify the cyclic property $\text{tr}(A_1\cdots A_n)=\text{tr}(A_n A_1\cdots A_{n-1})$ for linear maps $A_1,\dots,A_n$.
+\end{exercise}
+
+\begin{exercise}
+    Verify that $\text{tr}(A+B)=\text{tr}(A)+\text{tr}(B)$ and $\text{tr}(cA)=c\text{tr}(A)$ for constant $c$ and linear maps $A,B$.
+\end{exercise}
+
+\begin{definition}(Contraction)
+Given a tensor $T:V^{s_1}\times\dots\times V^{s_n}\to F$ and a set of elements $\{v_i\in V^{s_i} \big|1\leq i\leq n-2\}$ we may construct a map
+\[
+T(v_1,\dots,v_{i-1},\pmb{\cdot},v_{i+1},\dots,v_{j-1},\pmb{\cdot},v_{j+1},\dots) : V^{s_i} \times V^{s_j} \to F
+\]
+The \emph{contraction} of $T$ across indices $i$ and $j$ such that $i\neq j$ and $s_i \neq s_j$ is a tensor
+\[
+\begin{gathered}
+T\big|_{ij}:V^{s_1}\times\dots\times \widehat{V^{s_i}}\times\dots\times\widehat{V^{s_j}}\times\dots\times V^{s_n}\to F\\
+(v_1,\dots,v_{n-2}) \mapsto \text{tr}\,T(v_1,\dots,v_{i-1},\pmb{\cdot},v_{i},\dots,v_{j-1},\pmb{\cdot},v_{j},\dots)
+\end{gathered}
+\]
+where hat denotes omission.\\
+\indent The contraction of two tensors $T:V^{s_1}\times\dots\times V^{s_n}\to F$ and $Q:V^{r_1}\times\dots\times V^{r_m}\to F$ over an index $i$ of $T$ and an index $j$ of $Q$ is simply the tensor $(T\otimes Q)\big|_{i,n+j}$\\
+\indent This process may be extended to define contraction over multiple pairs of indices.
+\end{definition}
+
+\begin{remark}(Abstract Tensor Product)\label{abstract}
+Viewing $V$ and $V^*$ as spaces of maps, we may define $V\otimes V^*=\{v\otimes\omega\;\big|\; v\in V,\omega\in V^*\}$ where the element-wise tensor product is viewed as a tensor product of linear maps. If we define $\neg*=\varnothing$ and $\neg\varnothing=*$, we have that the vector space of maps $T:V^{s_1}\times\dots\times V^{s_n}\rightarrow F$ is exactly $V^{\neg s_1}\otimes\dots\otimes V^{\neg s_n}$. It's easy to see that a tensor product of spaces is canonically associative and commutative, and since every tensor is a finite sum of simple tensors, simple tensors form a basis for this space.\\
+\newline
+\indent In fact, this definition may be made without reference to mutlilinear maps by noticing that in the vector space whose basis elements are all formal pairs $(v_1,v_2)\in V_1\times V_2$, the relation $(\alpha u+ \beta  v,\gamma w+\delta x)\sim\alpha\gamma(u,w)+\alpha\delta(u,x)+\beta\gamma(v,w)+\beta\delta(v,x)$ for $u,v,w,x\in V$ and $\alpha,\beta,\gamma,\delta\in F$ is a so-called \emph{equivalence} relation and we may construct a vector space $V_1\otimes V_2$ by promoting $\sim$ to $=$ \footnote{Making this process rigorous requires slightly more work.}. In this way, $V_1\otimes V_2$ is interpreted as a ``multilinear direct product". Multilinearity can be baked into the definition of a tensor by defining a tensor $T$ to be a function on a \emph{tensor product} of vector spaces $T:V^{s_1}\otimes\dots\otimes V^{s_n}\to F$.\\
+\indent An element (also called a \emph{tensor}) $x\in V_1\otimes V_2$ is then denoted by $x=\sum_iv_i\otimes w_i$ for some finite collection of vectors $\{v_i\}\in V_1$ and $\{w_i\}\in V_2$.\\
+\indent It may be checked that both definitions of a tensor product of spaces agree and indeed the second provides an alternative but equivalent formulation for what's in this document.
+\end{remark}
+
+\begin{exercise}
+Check that $\dim(V_1\otimes V_2)=\dim(V_1)\dim(V_2)$.
+\end{exercise}
+
+\begin{remark}
+Note that if $\dim V_1$ is one-dimensional, it is linearly bijective with the field $F$, and $V_1\otimes V_2=F\otimes V2$ is linearly bijective with $V_2$.
+\end{remark}
+
+\begin{exercise}
+Write a linear bijection of spaces $U\otimes(V\times W) \leftrightarrow (U\otimes V)\times(U\otimes W)$.
+\end{exercise}
+
+\begin{definition}(Transpose)\label{examp1}
+For vector spaces $V,W$, a linear map $A:V\to W$ may also be interpreted as a $(1,1)$-tensor by defining
+\[
+\begin{gathered}
+\hat{A}: W^*\times V\to F \\
+\omega ,v\longmapsto \omega(A(v))
+\end{gathered}
+\]
+We define the \emph{transpose} $A^*$ of $A$ to be the map $A^*:W^*\to V^*$ such that $A^*(\omega)(v)\equiv\omega(A(v))$.
+\end{definition}
+
+\begin{exercise}
+Check that the identifications in Remark~\ref{examp1} are linearly bijective.
+\end{exercise}
+
+\begin{exercise}
+Check that for $B:U\to V$ and $A:V \to W$, $(A\circ B)^*=B^*\circ A^*$.
+\end{exercise}
+
+I will take this opportunity to provide some context for what follows. Many students understand vectors as simply an array of numbers. However, this is not the case. A vector is, strictly speaking, an element of a vector space. A vector $v$ may be decomposed into a linear combination of basis elements $v=c^1\mathbf{b}_1+\dots+c^n\mathbf{b}_n$, and then the coefficients {$c^1,\dots,c^n$} are an array of numbers uniquely identifying $v$ in the chosen basis and indeed are the column of numbers we've come to associate with a vector. The important point is that $c^1,\dots,c^n$ depend on the basis $\{\mathbf{b}_1,\dots,\mathbf{b}_n\}$. So a vector should be interpreted as an array of numbers. \emph{associated with a basis}.\\
+\indent Similarly, some may think of a matrix as a square of numbers, but it is a square of number \emph{associated with a basis} where it sends the $i$'th basis element to the $i$'th column.\\
+\indent It's very important to notice that writing down a vector as a column of numbers or a linear map of vectors as a matrix \emph{inherently picks a basis}. \\
+\indent If the associated basis changes, then so does this array of numbers. The way this array of numbers transforms under basis transformations is so intrinsic that some may boldly say it is the \emph{defining} property of vectors, matrices, and, in a larger sense, tensors.
+
+\section{Multi-dimensional Arrays}\label{arrs}
+Consider a $(l,k)$-tensor $T:V^*\times\dots\times V^*\times V\times\dots\times V\to F$ such that all its dual arguments are on the left. It can be checked that by multilinearity, $T$ is \emph{defined} by it's action on basis elements in each of its arguments. We will make the important choice now to fix a basis $\mathbf{b}=\{\mathbf{b}_1,\dots,\mathbf{b}_n\}$ of $V$ and its dual basis $\{\pmb{\omega}^1,\dots,\pmb{\omega}^n\}$ of $V^*$ and we denote the multi-dimensional array of $T$ \emph{associated} with $\mathbf{b}$
+\[
+T^{\alpha_1\dots \alpha_l}_{a_1\dots a_k}[\mathbf{b}] = T(\pmb{\omega}^{\alpha_1},\dots,\pmb{\omega}^{\alpha_l},\mathbf{b}_{a_1},...,\mathbf{b}_{a_k})
+\]
+
+Where upper indices denote maps on $V$, lower indices denote maps on $V^*$, and all indices run from $1$ to $\dim V$. As mentioned above, the map $T$ is uniquely determined by the array $T^{\alpha_1\dots \alpha_l}_{a_1\dots a_k}[\mathbf{b}]$ and so we may abuse notation by letting them refer to the same object.\\
+\newline
+\indent This notation was confusing to me at first. What helped is to think of an ``array" as a function on its indices whose domain is ``index space" and whose output is a number in the field $F$. Then, if I wanted to, I could compile all these numbers in a spreadsheet which would create an ``array" in the colloquial sense.\\
+\indent It's important to note that the map $T$ is independent of the basis we choose, but the elements of the multi-dimensional array of $T$ change when the basis $\mathbf{b}$ is changed. This is analagous to when it is said a vector is a basis-independent object and yet it's components change under a change of basis. In practice, the explicit basis dependence of the array is dropped, but one must remember that it is ALWAYS there.\\
+\newline
+\indent Another point of confusion is that that even though we said vectors are given lower indices, a contravariant tensor is given an upper index. The same is true that covectors were given upper indices, yet covariant tensors are given lower indices. This is because the indices play different roles. Vectors (resp. covectors) were enumerated by a lower (resp. upper) index, but their coefficients had indices of opposite upperness, and one can check that these coefficients are exactly the same as the components of the corresponding contravariant (resp. covariant) tensor.\\
+\indent So in a fixed basis, an arbitrary vector is completely specified by a list of numbers with upper indices and an arbitrary covector is completely specified by a list of numbers with lower indices. The multi-dimensional array of a tensor is inherently tied to a basis, so we give contravariant tensors upper indices and covariant tensors lower indices.\\
+\indent Notation is abused and it usually must be taken from context whether these objects should have upper or lower indices, but I will sometimes denote a tensor by a hat for clarity.
+
+\begin{remark}(Abstract Index Notation)
+The identification of the array $T^{\alpha_1\dots \alpha_l}_{a_1\dots a_k}[\mathbf{b}]$ and the tensor $T$ is known as \emph{abstract index notation} and may lead to the confusion exemplified by the fact that $T_i^j[\mathbf{b}]$ may refer to a tensor of rank $(1,1)$ or may refer to the number $T(\pmb{\omega}^j,\mathbf{b}_i)$. In general, it must be taken from context that if $i$ and $j$ are definite numbers, $T_i^{j}$ is a number. Otherwise, $T_i^{j}$ denotes a tensor where the indices SOLELY communicate the \emph{rank} of the tensor. In this case, the indices are not associated with any basis and do not represent a number.
+\end{remark}
+
+\subsection{Index Ordering and Tensor Products}\label{order}
+However, a tensor may not have all its dual arguments on the left. To accommodate this, we generalize the way we write indices so that we not only care about the ordering of indices with the same upperness or lowerness, we also care about the order of upper and lower indices with respect to each other. It's notationally difficult to give a general description of this, but an example would be that a tensor $T:V\times V^*\times V\times V\times V^*\to F$
+has array $T^{\phantom{a}b\phantom{cd}e}_{a\phantom{b}cd}$.\\
+\indent This distinction will prove advantageous when raising and lowering of indices is introducted in ~\ref{raise}. For notational convenience, general tensors will be written as $T^{\alpha_1\dots \alpha_l}_{a_1\dots a_k}[\mathbf{b}]$ with the ordering of upper versus lower indices made implicit.\\
+\indent I will mention here that a common move in working with tensors is relabeling of indices which is completely legal but may trip up beginners.
+
+\begin{definition}(Tensor Product Again)
+The tensor product $T\otimes Q$ expressed in arrays is given by putting the array symbols next to each other where none of the indices have the same labels. For example, if we have tensor $T^a_{\phantom{a}bc}$ and tensor $Q_{a\phantom{b}c}^{\phantom{a}b}$, then $T\otimes Q$ is expressed as $T^a_{\phantom{a}bc}Q_{d\phantom{e}f}^{\phantom{d}e}$. It's important to note that the indices of a tensors product of tensors must be given in the same basis even though the tensors separately could have indices in separate bases   .
+\end{definition}
+
+\subsection{Einstein Summation Notation}
+
+\indent In Remark~\ref{doubledual}, we saw that a vector $v$ may be interpreted as a $(0,1)$-tensor. So using the multi-dimensional array notation, in a basis $\mathbf{b}=\{\mathbf{b}_1,\dots,\mathbf{b}_n\}$, we may denote this corresponding tensor as $\hat{v}^i[\mathbf{b}]$. We have $v=\sum_iv^i\mathbf{b}_i$ where $v^i$ is the $i$'th element of the multi-dimensional array of $\hat{v}^i[\mathbf{b}]$, and $\mathbf{b}_i$ is the $i$'th element of the set of basis vectors $\mathbf{b}$. We will commit the usual abuse of notation of letting $v^i$ denote $v$ itself, the $i$'th basis coefficient of $v$, and the tensor $\hat{v}^i[\mathbf{b}]$.\\
+\indent The abuse of notation is the same for covectors by letting $\omega_i$ denote $\omega$ itself, the $i$'th basis coefficient of $\omega$, and the tensor $\hat{\omega}_i[\mathbf{b}]$.\\
+\newline
+\indent A linear map of vector spaces $A:V\to W$ may be expressed as multiplication of a matrix on a vector $Av=w$ for $v\in V,w\in W$. In a fixed basis $\mathbf{b}=\{\mathbf{b}_1,\dots,\mathbf{b}_n\}$ of $V$ and $\mathbf{e}=\{\mathbf{e}_1,\dots,\mathbf{e}_n\}$ of $W$ where
+$v=\sum_iv^i\mathbf{b}_i$ and $w=\sum_iw^i\mathbf{e}_i$, we write
+\[
+A v
+=
+\begin{pmatrix}
+A_{11} & A_{12} & \cdots & A_{1n} \\
+A_{21} & A_{22} & \cdots & A_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+A_{m1} & A_{m2} & \cdots & A_{mn}
+\end{pmatrix}
+\begin{pmatrix}
+v^1 \\
+v^2 \\
+\vdots \\
+v^n
+\end{pmatrix}
+=
+\begin{pmatrix}
+\sum_{j=1}^n A_{1j} v^j \\
+\sum_{j=1}^n A_{2j} v^j \\
+\vdots \\
+\sum_{j=1}^n A_{mj} v^j
+\end{pmatrix}.
+\]
+\\
+Where the left-hand-side column vector of $v$ is expressed in $\mathbf{b}$ and the right-hand-side column vector of $Av=w$ is expressed in $\mathbf{e}$. We see that $w=\sum_{i}w^i\mathbf{e}_i=\sum_j(A_{ij}v^j)\mathbf{e}_i$ where $A_{ij}$ denotes the componets of the matrix of $A$ and is NOT a tensor.\\
+\indent Einstein summation notation simply omits the sum, and summation over repeated indices is implied. Thus, we can rewrite the above as $A_{ij}v^j\mathbf{e}_i\equiv\sum_j(A_{ij}v^j)\mathbf{e}_i$. One nice property of this notation is that you are free to move symbols around since we're really writing a sum over products of numbers and numbers commute. So we can write $A_{ij}v^j = v^jA_{ij}$ even though $Av\neq vA$. However, we don't have the same liberty with indices since $Av=A_{ij}v^j\mathbf{e}_i\ne A_{ji}v^j\mathbf{e}_i=A^Tv$.\\
+\indent This way, we may write the basis decomposition $v=v^i\mathbf{b}_i$.
+\begin{remark}
+It's important to note that a linear map CANNOT be written down as a matrix without fixing a basis. One may think of a matrix's ``column space" as that of its domain in a fixed basis and a matrix's ``row space" as that of its codomain in another fixed basis.
+\end{remark}
+
+\begin{proposition}\label{prop1}
+Fix a basis $\mathbf{b}=\{\mathbf{b}_1,\dots,\mathbf{b}_n\}$ of $V$ with dual basis $\boldsymbol{\omega}$, and let $A$ be the map 
+ \[
+\begin{gathered}
+A: V \to V \\
+v^i\mathbf{b}_i \longmapsto A_{ij}v^j\mathbf{b}_i
+\end{gathered}
+\]
+Let the tensor $\hat{A}$ identified with $A$ as in Definition~\ref{examp1}. Then $A_{ij}=\hat{A}_{\phantom{i}j}^i$ as arrays of number.
+\end{proposition}
+
+\begin{proof}
+$\hat{A}^i_{\phantom{i}j}=\hat{A}(\pmb{\omega}^i,\mathbf{b}_j)=\pmb{\omega}^i(A(\mathbf{b}_j))=\pmb{\omega}^i(A_{kj}\mathbf{b}_k)=A_{ij}$
+\end{proof}
+
+\noindent We will abuse notation by letting $A^i_{\phantom{i}j}$ denote the matrix components $A_{ij}$ and the tensor $\hat{A}^i_{\phantom{i}j}$.
+
+\begin{proposition}\label{prop2}
+For a tensor $T_{\phantom{a}b}^a[\mathbf{b}]$ expressed in some basis $\mathbf{b}$ with dual basis $\pmb{\omega}$, $\text{tr}\,T=\sum_iT_{\phantom{i}i}^i$.
+\end{proposition}
+\begin{proof}
+As in Exercise~\ref{simp}, Let $T=\sum_i\alpha^{(i)}\otimes u_{(i)}$. Then $\sum_iT^{\phantom{i}i}_i=\sum\limits_{i,j}\alpha^{(i)}(\mathbf{b}_j)\pmb{\omega}^j(u_{(i)})\\=\sum_i(\sum_j\alpha^{(i)}_j\pmb{\omega}^j)(\mathbf{b}_i)\pmb{\omega}^i(\sum_k u){(i)}^k\mathbf{b}_k)=\sum\limits_{i,j}\alpha^{(i)}_ju_{(i)}^k=\sum_i\alpha^{(i)}(u_{(i)})=\text{tr}\,T$
+\end{proof}
+
+\begin{exercise}
+Show that the contraction across two indices of a tensor is given by the sum over those indices analogous to Proposition~\ref{prop2}. We will use this notation throughout the rest of this document.
+\end{exercise}
+
+\begin{exercise}\label{ahat}
+In the setup of Proposition~\ref{prop1}, show that the vector $A(v)$ is precisely the vector corresponding to the tensor $\hat{A}^i_{\phantom{i}j}\hat{v}^j$.
+\end{exercise}
+
+\begin{exercise}
+In the setup of Proposition~\ref{prop1} and for $A^*(\omega)$ as in Definition~\ref{examp1}, show that $A^*(\omega)$ is given by $\hat{A}^i_{\phantom{i}j}\hat{\omega}_i$.
+\end{exercise}
+
+\begin{exercise}
+For $A:U\to V$, $B:V\to W$, and fixed bases of $U,V,W$, calculate the matrix form of 
+\[
+\begin{gathered}
+B\circ A:U \to W \\
+u \mapsto B(A(u))
+\end{gathered}
+\]
+and the matrix form of $A^*:V^*\to U^*$ in the dual bases of $U$ and $V$. The first operation is \emph{matrix multiplication}. Is matrix multiplication commutative?
+\end{exercise}
+
+\begin{exercise}\label{e2}
+For a linear map of vector spaces $A:V\to W$, let the matrix of $A$ be expressed in bases $\mathbf{b}$ of $V$ and $\mathbf{e}$ of $W$.\\
+\indent For bases $\mathbf{b}'$ of $V$ and $\mathbf{e}'$ of $W$, let the identity maps $I_V:V\to V$ and $I_W:W\to W$ be expressed as (invertible) matrices $U_\mathbf{b}$ and $U_\mathbf{e}$ whose ``column space" is in the unprimed basis and whose ``row space" is in the primed basis.\\
+\indent Express $A$ as a matrix in bases $\mathbf{b}'$ and $\mathbf{e}'$ in terms of its original matrix, $U_\mathbf{b}$, and $U_\mathbf{e}$. Note the special case where the column and row space of $A:V\to V$ are both originally given in $\mathbf{b}$. Argue why $U_\mathbf{b}$ and $U_\mathbf{e}$ must be invertible.\\
+\indent Note that even though we are rewriting the matrix of $A$, we are not changing $A$ as a linear map because $I_W\circ A\circ I_V=A$.
+\end{exercise}
+
+\begin{exercise}
+Show that $T_{a_1\dots i\dots a_k}^{\alpha_1\dots\alpha_l}\hat{v}^i$ is given by plugging $v$ into the $i$'th vector argument and that $T_{a_1\dots a_k}^{\alpha_1\dots j\dots\alpha_l}\hat{\omega}_j$ is given by plugging $\omega$ into the $j$'th covector argument.
+\end{exercise}
+
+\begin{exercise}
+Given a tensor $T:V^*\times V\to F$, show that $T(T(\omega,\pmb{\cdot}),T(\pmb{\cdot},v)) = \hat{\omega}_iT^i_{\phantom{i}j}T^j_{\phantom{i}k}T^k_{\phantom{i}l}\hat{v}^l$. Can you guess what $T(\pmb{\cdot},T(\pmb{\cdot},v))$ and $T(T(\omega,\pmb{\cdot}),\pmb{\cdot})$ are?
+\end{exercise}
+
+\begin{remark}
+The preceding exercises exemplify the important property that tensors should only contract over indices of opposite upperness (equivalently, lowerness) which will be elaborated on in ~\ref{pt5}.
+\end{remark}
+
+\section{Transformations}\label{pt5}
+\begin{exercise}
+Convince yourself that for an invertible matrix $A$ in some basis, $(A^{-1})^i_{\phantom{i}j}A^j_{\phantom{j}k}=A^i_{\phantom{i}j}(A^{-1})^j_{\phantom{j}k}=\delta^i_{\phantom{i}k}$ where the Kronecker delta $\delta^i_{\phantom{i}k}$ from Proposition~\ref{prop0} may now be interpreted as a $(1,1)$-tensor defined by
+\[
+\delta(\pmb{\omega}^i,\mathbf{b}_k) =
+\begin{cases}
+1 & \text{if } i = k,\\
+0 & \text{if } i \neq k.
+\end{cases}
+\] 
+\end{exercise}
+
+\begin{exercise}
+Show that for any tensor $T$, $\delta^i_{\phantom{i}k}T_{a_1\dots a_k}^{\alpha_1\dots k\dots\alpha_l}=\delta^i_{\phantom{i}k}T_{a_1\dots i\dots a_k}^{\alpha_1\dots\alpha_l}=T_{a_1\dots a_k}^{\alpha_1\dots\alpha_l}$ after a relabeling of indices.
+\end{exercise}
+
+\begin{lemma}
+Let $\mathbf{b}=\{\mathbf{b}_1,\dots,\mathbf{b}_n\}$ be a basis for $V$ and let $\{\pmb{\omega}^1,\dots,\pmb{\omega}^n\}\in V^*$ be the corresponding dual basis. For an invertible matrix $R$ (equivalently $R$ is an invertible linear map $R:V\to V$), we can define a new basis $R\mathbf{b}=\{R\mathbf{b}_1,\dots,R\mathbf{b}_n\}=\{R^{i}_{\phantom{i}1}\mathbf{b}_i,\dots,R^{i}_{\phantom{i}n}\mathbf{b}_i\}\equiv\{\mathbf{e}_1,\dots,\mathbf{e}_n\}$ (It should be checked that this is actually a basis). Then the corresponding dual basis is $\{(R^{-1})^{1}_{\phantom{1}i}\ \pmb{\omega}^i,\dots,(R^{-1})^{n}_{\phantom{1}i}\ \pmb{\omega}^i\}\equiv\{\pmb{\beta}^1,\dots,\pmb{\beta}^n\}$
+\end{lemma}
+
+\begin{proof}
+$\pmb{\beta}^a(\mathbf{e}_b)=(R^{-1})^{a}_{\phantom{a}i}\pmb{\omega}^i(R_{\phantom{j}b}^{j}\mathbf{b}_j)=(R^{-1})^{a}_{\phantom{a}i}R_{\phantom{j}b}^{j}\pmb{\omega}^i(\mathbf{b}_j)=(R^{-1})^{a}_{\phantom{a}i}R_{\phantom{j}b}^{j}\delta_{\phantom{j}j}^i=(R^{-1})^{a}_{\phantom{a}i}R_{\phantom{j}b}^{i}=\delta_{\phantom{b}b}^{a}$
+\end{proof}
+
+\begin{theorem}(Transformation Rules)\label{thm}
+Here we present the core \emph{transformation} property of tensors. I will present this with upper versus lower index order made implicit.
+\[
+T_{a_1\dots a_k}^{\alpha_1\dots\alpha_l}[R\mathbf{b}] = 
+(R^{-1})^{\alpha_1}_{\phantom{a}\alpha_1'}\cdots
+(R^{-1})^{\alpha_l}_{\phantom{a}\alpha_l'}
+T_{a'_1\dots a'_k}^{\alpha'_1\dots\alpha'_l}[\mathbf{b}]
+R^{a_1'}_{\phantom{a}a_1}\cdots
+R^{a_k'}_{\phantom{a}a_k}
+\]
+Note that this agrees with the results of Exercise~\ref{ahat} and Exercise ~\ref{e2}.
+\end{theorem}
+
+\begin{proof}
+An exercise for you
+\end{proof}
+
+Again, this notation was at first confusing to me, and I found it helpful to think of $T$ as a map from indices to numbers. The equality simply tells you that if you plug in the same indices on the left-hand side and the right-hand side, you get the same number.\\
+\indent The contractions in the following are showed over the first index for notational convenience but obviously work for any indices.
+
+\begin{proposition}
+\[
+T_{ia_2\dots a_k}^{i\alpha_2\dots\alpha_l}[R\mathbf{b}] = 
+(R^{-1})^{\alpha_2}_{\phantom{a}\alpha_2'}\cdots
+(R^{-1})^{\alpha_l}_{\phantom{a}\alpha_l'}
+T_{ia'_2\dots a'_k}^{i\alpha'_2\dots\alpha'_l}[\mathbf{b}]
+R^{a_2'}_{\phantom{a}a_2}\cdots
+R^{a_k'}_{\phantom{a}a_k}
+\]
+\end{proposition}
+
+\begin{proof}
+\phantom{penis}\\
+\indent $T_{ia_2\dots a_k}^{i\alpha_2\dots\alpha_l}[R\mathbf{b}] = 
+(R^{-1})^{i}_{\phantom{a}\alpha_1'}\cdots
+(R^{-1})^{\alpha_l}_{\phantom{a}\alpha_l'}
+T_{a'_1\dots a'_k}^{\alpha'_1\dots\alpha'_l}[\mathbf{b}]
+R^{a_1'}_{\phantom{a}i}\cdots
+R^{a_k'}_{\phantom{a}a_k} =\\
+\indent R^{a_1'}_{\phantom{a}i}(R^{-1})^{i}_{\phantom{a}\alpha_1'}\cdots
+(R^{-1})^{\alpha_l}_{\phantom{a}\alpha_l'}
+T_{a'_1\dots a'_k}^{\alpha'_1\dots\alpha'_l}[\mathbf{b}]
+R^{a_2'}_{\phantom{a}a_2}\cdots
+R^{a_k'}_{\phantom{a}a_k} =
+\delta^{a_1'}_{\phantom{a}\alpha_1'}\cdots
+(R^{-1})^{\alpha_l}_{\phantom{a}\alpha_l'}
+T_{a'_1\dots a'_k}^{\alpha'_1\dots\alpha'_l}[\mathbf{b}]
+R^{a_2'}_{\phantom{a}a_2}\cdots
+R^{a_k'}_{\phantom{a}a_k}\\
+\indent = (R^{-1})^{\alpha_2}_{\phantom{a}\alpha_2'}\cdots
+(R^{-1})^{\alpha_l}_{\phantom{a}\alpha_l'}
+T_{ia'_2\dots a'_k}^{i\alpha'_2\dots\alpha'_l}[\mathbf{b}]
+R^{a_2'}_{\phantom{a}a_2}\cdots
+R^{a_k'}_{\phantom{a}a_k}
+$
+\end{proof}
+
+\begin{proposition}
+In general, $T_{iia_3\dots a_k}^{\alpha_1\dots\alpha_l}[R\mathbf{b}] \ne 
+(R^{-1})_{\phantom{a}\alpha_1'}^{\alpha_1}\cdots (R^{-1})_{\phantom{a}\alpha_l'}^{\alpha_l}T_{iia'_3\dots a'_k}^{\alpha'_1\dots\alpha'_l}[\mathbf{b}]R_{\phantom{a}a_3}^{a'_3}\cdots R_{\phantom{a}a_k}^{a'_k}$, and the same is true for contracting two upper indices.
+\end{proposition}
+
+\begin{proof}
+An exercise for you
+\end{proof}
+
+The VERY important meaning of the last two propositions is that the result of contracting two upper or two lower indices depends on what basis you contracted them in. However, the result of contracting an upper and a lower index does not depend on what basis you contracted them in. This is at the heart of upper and lower index notation. An added benefit of limiting oneself only to contracting indices of opposite upperness is a notion of ``conservation of upperness" which will prove very useful in your tensor endeavors.
+
+\begin{exercise}
+Show that $\delta^i_{\phantom{i}k}[R\mathbf{b}]=\delta^i_{\phantom{i}k}[\mathbf{b}]$ for any invertible, linear $R$.
+\end{exercise}
+
+\section{Metrics}
+\begin{definition}(Metric)\label{metric}
+A \emph{metric} tensor (called a metric) on a vector space $V$ is a $(0,2)$-tensor $g:V\times V\to F$ that is:
+\begin{enumerate}
+    \item \emph{symmetric}$\iff g(v,w)=g(w,v)$ for all $v,w\in V$
+    \item \emph{nondegenerate}$\iff$ for $v\ne 0$, there exists $w\in V$ such that $g(v,w)\ne0$
+\end{enumerate}
+The nondegenerate statement may be interpreted as ``no vector except the zero vector is perpendicular to every other vector".
+\end{definition}
+
+\begin{definition}(Induced Metric on a Direct Product)\label{dir}
+Given a metric $g$ of $V$ and metric $h$ of $W$, define a new metric $g\times h$ on $V\times W$ by
+\begin{align*}
+    g\times h:(V\times W)\times (V\times W)&\to F\\
+    (v_1,w_1),(v_2,w_2) &\mapsto g(v_1,v_2)+h(w_1,w_2)
+\end{align*}
+and extend to all of $V\times W$. This works for arbitrary direct products.
+\end{definition}
+
+\begin{definition}(Induced Metric on a Tensor Product)\label{tens}
+Given a metric $g$ of $V$ and metric $h$ of $W$, define a new metric $g\otimes h$ on $V\otimes W$ by
+\begin{align*}
+    g\otimes h:(V\otimes W)\times (V\otimes W)&\to F\\
+    (v_1\otimes w_1),(v_2\otimes w_2) &\mapsto g(v_1,v_2)h(w_1,w_2)
+\end{align*}
+and extend to all of $V\otimes W$. This works for arbitrary tensor products.
+\end{definition}
+
+\begin{exercise}
+Check that the metrics in Definition~\ref{dir} and Definition~\ref{tens} are metrics.
+\end{exercise}
+
+\begin{remark}\label{mettens}
+I stated in Example~\ref{doubledual} that there is no basis-independent bijection between a vector space $V$ and its dual $V^*$. However, a metric allows the bijection \footnote{Note that this is not often the case for infinite-dimensional vector spaces!}
+\[
+\begin{aligned}
+V &\to V^*\\
+v &\mapsto g(v,\pmb{\cdot})
+\end{aligned}
+\]
+\end{remark}
+
+\begin{example}(Basis Metric)\label{basmet}
+A basis $\{\mathbf{b}_1,\dots,\mathbf{b}_n\}\in V$ induces a metric
+$
+g_{\mathbf{b}}(\mathbf{b}_i,\mathbf{b}_j)=\delta^i_{\phantom{i}j}
+$. In the bijection of Remark~\ref{mettens} $\mathbf{b}_i$ is identified with $\pmb{\omega}^i$.
+\end{example}
+
+\begin{exercise}\label{vec}
+Show that the assignment from Definition~\ref{mettens} is a linear bijection, and in some basis, construct the vector corresponding to an arbitrary covector $\alpha\in V^*$. We will denote this vector $v_\alpha$ which I remind the reader is basis-independent.
+\end{exercise}
+
+\begin{definition}(Inverse Metric)
+in the notation of Exercise~\ref{vec}, define the inverse metric
+\[
+\begin{gathered}
+g^{-1}:V^*\times V^* \to F\\
+(\alpha,\beta)\mapsto g(v_\alpha,v_\beta)
+\end{gathered}
+\]
+\end{definition}
+
+\begin{exercise}
+Check that $g^{-1}(g(v,\pmb{\cdot}),\pmb{\cdot})=v$ 
+\end{exercise}
+
+\begin{definition}(Raising/Lowering)\label{raise}
+let $T$ be a $(l,k)$-tensor $T:V^{s_1}\times\dots\times \overbrace{V^*}^{i\text{'th slot}}\times\dots\times V^{s_n}\to F$. Define a new tensor
+\[
+\begin{gathered}
+T^{\downarrow i}:V^{s_1}\times\dots\times \overbrace{V}^{i\text{'th slot}}\times\dots\times V^{s_n}\to F\\
+(v_1,\dots,v_i,\dots,v_n) \mapsto T(v_1,\dots,g(v_i,\pmb{\cdot}),\,\dots,v_n)
+\end{gathered}
+\]
+Analogously define $T^{\uparrow i}$ using the bijection of Definition~\ref{mettens}. For a tensor $T_{a_1\dots a_k}^{\alpha_1\dots\alpha_l}$, we then make the \emph{definition} $(T^{\downarrow i})_{a_1\dots a_i\dots  a_{k+1}}^{\alpha_1\dots\alpha_{l-1}}\equiv T_{a_1\dots \alpha_i\dots a_k}^{\alpha_1\dots \hat{\alpha}_i \dots\alpha_l}$ and $(T^{\uparrow i})_{a_1\dots a_{k-1}}^{\alpha_1 \dots\alpha_i\dots\alpha_{l+1}} \equiv T_{a_1\dots \hat{a}_i\dots a_k}^{\alpha_1\dots a_i \dots\alpha_l}$ where hat denotes omission. Ordering of upper and lower indices as in~\ref{order} eliminates ambiguity in this definition.\\
+\indent As an example, if we have $T_{a\phantom{b}c}^{\phantom{a}b\phantom{c}d}$, then $T_{a}^{\phantom{a}bcd}\equiv(T^{\uparrow3})_{a}^{\phantom{a}bcd}$.
+\end{definition}
+
+\begin{exercise}
+Show that in the index raising procedure of Definition~\ref{raise}, $g^{ij}=(g^{-1})^{ij}$.
+\end{exercise}
+
+\begin{exercise}
+Show that $g^{ka_i}T_{a_1\dots a_i\dots a_k}^{\alpha_1\dots\alpha_l}= T_{a_1\dots \hat{a}_i\dots a_k}^{\alpha_1\dots k \dots\alpha_l}$ and $g_{\alpha_ik}T_{a_1\dots a_k}^{\alpha_1\dots\alpha_i\dots\alpha_l}= T_{a_1\dots k\dots a_k}^{\alpha_1\dots \hat{\alpha}_i \dots\alpha_l}$ where hat denotes omission. This is to say that $g$ raises and lowers indices.
+\end{exercise}
+
+\begin{exercise}
+Verify $g^i_{\phantom{i}j}=\delta^i_{\phantom{i}j}$. 
+\end{exercise}
+
+\begin{exercise}\label{gp}
+Show that the following are equivalent
+\begin{enumerate}
+    \item $g(Rv,Rw)=g(v,w)$    
+    \item $g_{ij}R^i_{\phantom{i}k}R^j_{\phantom{j}l}
+    =g_{kl}$ or equivalently $g_{ij}[R\mathbf{b}]=g_{ij}[\mathbf{b}]$ and the analogous statements involving $g^{ij}$
+    \item $g^{ij}g_{kl}T^l_{\phantom{l}j}[R\mathbf{b}]=(R^{-1})^i_{\phantom{i}j'}T_{l'}^{\phantom{l}j'}[\mathbf{b}]R^{l'}_{\phantom{l}k}$ 
+\end{enumerate}
+This is to say that transforming your basis by $R$ leaves the metric invariant and that raising or lowering an index before an $R$ transformation is the same as raising or lowering an index after an $R$ transformation.\\
+\indent If $R$ satisfies these properties, we say it \emph{preserves the metric} and are often the transformations we care about in the presence of a metric.
+
+\begin{definition}(Metric Transpose)\label{trans2}
+For a linear map $A:V\to V$ and metric $g:V\times V\to F$, we may define the \emph{transpose} $A^T$ of $A$ with respect to $g$ as the unique map such that $g(v,Aw)=g(A^Tv,w)$ for all $v,w\in V$. Note that $(AB)^T=B^TA^T$.
+\end{definition}
+
+\begin{exercise}\label{transex}
+Show that for $A^*$ as in Definition~\ref{examp1}, $A^*\big(g(v,\pmb{\cdot})\big)=g(A^Tv,\pmb{\cdot})$ and that the the matrix forms of $A^T$ and $A^*$ are the same.
+\end{exercise}
+
+\end{exercise}
+
+\section{Antisymmetry}
+
+\subsection{Volume and Antisymmetry}
+
+\indent The volume of a parallelepiped can be easily deduced in dimensions up to 3 but becomes trickier when physical intuition is lost in four dimensions and higher.\\
+\indent Suppose we wanted to define a volume function for an $n$-dimensional parallelepiped (paralleletope) created by vectors $\{v_1,\dots,v_n\}\in V$ where $V$. A desirable property would be that the volume of two paralleletopes next to each other is the sum of each of their volumes individually. It would also be nice if scaling one of the vectors by $\lambda$ scales the volume by the same amount $\lambda$.\\
+\indent There is another property we will want that is slightly more subtle. Notice that if we allow the scaling of a vector to be negative, then we would get a \emph{negative} volume. Indeed, our definition becomes far more robust if we work with the notion of a \emph{signed} volume. Since flipping the direction of a vector (scaling it by a negative number) changes the \emph{orientation} of our paralleletope (this will be given rigorous meaning later), we want this action to change the sign of the volume.\\
+\indent In this spirit of respecting orientation, we will add the property to our shopping list that the order of the vectors should matter corresponding to the orientation of our parallelipiped and that interchange of two vectors (changing orientation) should flip the sign of the volume. These properties can be written as 
+\begin{enumerate}
+    \item (multilinearity) $\mathtt{vol}(\dots,\lambda v_i+\delta v_i',\dots)=\lambda\times\mathtt{vol}(\dots, v_i,\dots)+\delta\times\mathtt{vol}(\dots, v_i',\dots)$
+    \item (antisymmetry/alternating) $\mathtt{vol}(\dots,v_i,\dots,v_j,\dots)=-\mathtt{vol}(\dots,v_j,\dots,v_i,\dots)$
+\end{enumerate}
+By multilinearity, our desired volume function is actually a covariant tensor. It turns out that these properties can be thought of as what \emph{defines} volume. It's important to note that the notion of antisymmetry is, in some sense, entangled with that of volume.
+
+\begin{exercise}\label{antisym1}
+    Show that for an antisymmetric tensor $\mathtt{vol}(v_1,\dots,v_k)$, if its arguments are linearly-dependent, then  $\mathtt{vol}(v_1,\dots,v_k)=0$. Notably, $\mathtt{vol}(v,v,\dots)=0$. This means that a paralleletope must stretch through every dimension to have a nonzero volume. For example, a square in 2d has finite volume (area) but a square in 3d has zero volume.
+\end{exercise}
+
+\begin{proposition}\label{asymprop}
+    The antisymmetry property completely specifies a tensor up to a constant.
+
+\begin{proof}
+Consider an antisymmetric tensor $\mathtt{vol}:V_1\times\dots\times V_n\to F$ and basis $\{\mathbf{b}_1,\dots,\mathbf{b}_n\}\in V$. We have the following. (If the notation here is unfamiliar, see Appendix~\ref{app}).
+\[
+\begin{aligned}
+\mathtt{vol}(v_1,\dots,v_n) &= \mathtt{vol}(v_1^{i_1}\mathbf{b}_{i_1},\dots,v_n^{i_n}\mathbf{b}_{i_n})=\sum\limits_{i_1,\dots,i_n}v_1^{i_1}\cdots v_n^{i_n}\mathtt{vol}(\mathbf{b}_{i_1},\dots,\mathbf{b}_{i_n})\\
+&=\sum\limits_{\sigma\in S_n}v_1^{\sigma_1}\cdots v_n^{\sigma_n}\mathtt{vol}(\mathbf{b}_{\sigma_1},\dots,\mathbf{b}_{\sigma_n})=\mathtt{vol}(\mathbf{b}_1,\dots,\mathbf{b}_n)\sum\limits_{\sigma\in S_n}\text{sgn}(\sigma)v_1^{\sigma_1}\cdots v_n^{\sigma_n}
+\end{aligned}
+\]
+\end{proof}
+\noindent Thus $\mathtt{vol}(v_1,\dots,v_n)$ is defined up to some unit cell $\mathtt{vol}(\mathbf{b}_1,\dots,\mathbf{b}_n)$. If we set  $\mathtt{vol}(\mathbf{b}_1,\dots,\mathbf{b}_n)=1$ we recover the familiar Euclidean volume, but a specific formula might be nice which is given in Definition~\ref{euc}.
+\end{proposition}
+
+\begin{definition}(Euclidean Volume)\label{euc}
+Given an ordered basis $\{\mathbf{b}_1,\dots,\mathbf{b}_n\}\in V$, with dual basis $\{\pmb{\omega}_1,\dots,\pmb{\omega}_n\}\in V^*$, we define the Euclidean volume with respect to $\mathbf{b}$ of the paralleletope spanned by the ordered tuple $\{v_1,\dots,v_n\}\in V$ by
+\[
+\mathtt{vol}_\mathbf{b}(v_1,\dots,v_n)=\sum_{\sigma\in S_n}\text{sgn}(\sigma)\pmb{\omega}_{\sigma_1}(v_1)\times\cdots\times\pmb{\omega}_{\sigma_n}(v_n)
+\]
+or more compactly $\mathtt{vol}_\mathbf{b}=\sum\limits_{\sigma\in S_n}\text{sgn}(\sigma)\pmb{\omega}_{\sigma_1}\otimes\cdots\otimes\pmb{\omega}_{\sigma_n}$. It is easy to check that $\mathtt{vol}_\mathbf{b}(\mathbf{b}_1,\dots,\mathbf{b}_n)=+1$, and since $\mathtt{vol}_\mathbf{b}$ is antisymmetric (Exercise~\ref{asym}), by Proposition~\ref{asymprop}, $\mathtt{vol}$ is the \emph{unique} antisymmetric tensor such that $(\mathbf{b}_1,\dots,\mathbf{b}_n)\mapsto 1$.
+\end{definition}
+
+\begin{exercise}
+Define a nonzero $n$-dimensional vector space $V$ and antisymmetric tensor 
+\[
+T:V^n\to F
+\]
+Show that $T(v_1,\dots,v_n)=0$ if and only if $v_1,\dots,v_n$ are linearly-dependent. This is different from Exercise~\ref{antisym1} because the vector space there need not be $k$-dimensional.
+\end{exercise}
+
+\begin{exercise}\label{asym}
+Show that the $\mathtt{vol}$ tensor from Definition~\ref{euc} is antisymmetric.
+\end{exercise}
+
+\begin{exercise}
+Recover the familiar formulae for the volume of parallelotopes in 2 and 3 dimensions from Definition~\ref{euc}.
+\end{exercise}
+
+Notice that $\mathtt{vol}_\mathbf{b}(\mathbf{b}_1,\dots,\mathbf{b}_n)=+1$, but $\mathtt{vol}_\mathbf{b}(\mathbf{b}_{\sigma_1},\dots,\mathbf{b}_{\sigma_n})=\text{sgn}(\sigma)$ for $\sigma\in S_n$ because the basis $\mathbf{b}$ is NOT $\{\mathbf{b}_{\sigma_1},\dots,\mathbf{b}_{\sigma_n}\}$ since we require that a basis has an \emph{order}. It is if we define $\mathbf{b}_\sigma=\{\mathbf{b}_{\sigma_1},\dots,\mathbf{b}_{\sigma_n}\}$, then $\mathtt{vol}_{\mathbf{b}_\sigma}(\mathbf{b}_{\sigma_1},\dots,\mathbf{b}_{\sigma_n})=+1$.\\
+
+\begin{definition}(Orientation)
+For an $n$-dimensional vector space $V$, we may arbitrarily declare a given basis $\mathbf{b}$ to have positive (or negative) \emph{orientation}. We say another basis $\mathbf{e}$ has the \emph{same orientation} as $\mathbf{b}$ if $\text{sgn}\big(\mathtt{vol}_\mathbf{b}(\mathbf{e}_1,\dots,\mathbf{e}_n)\big)=\text{sgn}\big(\mathtt{vol}_\mathbf{b}(\mathbf{b}_1,\dots,\mathbf{b}_n)\big)$ and has \emph{opposite orientation} if $\text{sgn}\big(\mathtt{vol}_\mathbf{b}(\mathbf{e}_1,\dots,\mathbf{e}_n)\big)=-\text{sgn}\big(\mathtt{vol}_\mathbf{b}(\mathbf{b}_1,\dots,\mathbf{b}_n)\big)$\\
+\indent For the paralleletope given by an ordered tuple of vectors $\mathtt{v}=\{v_1,\dots,v_n\}$, then the paralleletope given by another ordered tuple of linearly-independent vectors $\{w_1,\dots,w_n\}$ is \emph{positively oriented} with respect to $\mathtt{v}$ if $\text{sgn}\big(\text{vol}(w_1,\dots,w_n)\big)=\text{sgn}\big(\text{vol}(v_1,\dots,v_n)\big)$ and \emph{negatively oriented} with respect to $\mathtt{v}$ if $\text{sgn}\big(\text{vol}(w_1,\dots,w_n)\big)=-\text{sgn}\big(\text{vol}(v_1,\dots,v_n)\big)$.\\
+\indent Proposition~\ref{volprop2} demonstrates that the relative orientation of linearly-independent vectors $\{v_1,\dots,v_n\}$ and $\{w_1,\dots,w_n\}$ is given by the sign of the determinant of the linear map that takes $v_i\mapsto w_i$.\\
+\indent Note that the orientation of a vector tuple whose volume is zero is not defined.
+\end{definition}
+
+\begin{proposition}\label{volprop}
+Let $g_\mathbf{b}$ be the basis metric with respect to $\mathbf{b}$. Then
+\[
+\mathtt{vol}_\mathbf{b}(v_1,\dots,v_n)^2=\sum_{\sigma\in S_n}\text{sgn}(\sigma)g_\mathbf{b}(v_{\sigma_1},v_1)\cdots g_\mathbf{b}(v_{\sigma_n},v_n)
+\]
+
+\begin{proof}
+Expanding in $\mathbf{b}$, we have\\
+\[
+\begin{aligned}
+\mathtt{vol}_\mathbf{b}(v_1,\dots,v_n)^2&=\big(\sum\limits_{\sigma\in S_n}\text{sgn}(\sigma)\pmb{\omega}_{\sigma_1}(v_1)\times\cdots\times\pmb{\omega}_{\sigma_n}(v_n)\big)^2\\
+&=\sum\limits_{\sigma,\rho\in S_n}\text{sgn}(\sigma)\text{sgn}(\rho)v_1^{\sigma_1}\cdots v_n^{\sigma_n}v_1^{\rho_1}\cdots v_n^{\rho_n}\\
+\sum_{\gamma\in S_n}\text{sgn}(\gamma)g_\mathbf{b}(v_{\gamma_1},v_1)\cdots g_\mathbf{b}(v_{\gamma_n},v_n) &= \sum_{\gamma\in S_n}\text{sgn}(\gamma)v_{\gamma_1}^{i_1}v_1^{i_1}\cdots v_{\gamma_n}^{i_n}v_n^{i_n}
+\end{aligned}
+\]
+\indent Where sum over repeated indices is implicit. I will show these are equal by matching the terms. Given $\text{sgn}(\sigma)\text{sgn}(\rho)v_1^{\sigma_1}\cdots v_n^{\sigma_n}v_1^{\rho_1}\cdots v_n^{\rho_n}$ in the first sum, we can find the same element in the second sum by setting $i_j=\sigma(j)$ and $\gamma(j)=\rho^{-1}(i_j)$. Then we have $\gamma=\rho^{-1}\sigma$ so $\text{sgn}(\gamma)=\text{sgn}(\rho^{-1}\sigma)=\text{sgn}(\rho^{-1})\text{sgn}(\sigma)=\text{sgn}(\rho)\text{sgn}(\sigma)$. This assignment of terms is obviously injective.\\
+\newline 
+\indent The assignment in the other direction for a given $\gamma$ and $\{i_1,\dots,i_n\}\in S_n$ can be chosen $\sigma(j)=i_j$ and $\rho=\sigma\gamma^{-1}$. It is again true that $\text{sgn}(\sigma)\text{sgn}(\rho)=\text{sgn}(\gamma)$ and that this assignment is injective since permutations are bijective maps.\\
+\indent If $\{i_1,\dots,i_n\}\notin S_n$, then there are $j,k$ such that $j\neq k$ and $i_j=i_k$. This term will cancel with the term that has the same $i_j=i_k$ and permutation $\gamma'=\tau_{jk}\gamma$ since $\text{sgn}(\tau_{jk}\gamma)=-\text{sgn}(\gamma)$. This assignment of cancelling terms is obviously bijective because $\tau_{jk}^{-1}=\tau_{jk}$.
+\end{proof}
+\end{proposition}
+
+\noindent In the case of a real vector space, Proposition~\ref{volprop} seems to imply that its right-hand side is always positive even though this is not manifestly so. This is related to the so-called \emph{signature} of the metric $g$ and is addressed in Proposition~\ref{sig}.\\
+\newline
+\noindent Proposition~\ref{volprop} motivates the following definition.
+
+\begin{definition}(Metric Volume)\label{metvol}
+For a vector space $V$ with metric $g$, define the volume of the paralleletope spanned by the ordered tuple $\{v_1,\dots,v_n\}\in V$ with
+$$
+\begin{aligned}
+\mathtt{vol}_g(v_1,\dots,v_n)&=\sqrt{|\sum_{\sigma\in S_n}\text{sgn}(\sigma)g(v_{\sigma_1},v_1)\cdots g_(v_{\sigma_n},v_n)|}
+\end{aligned}
+$$
+We can do a number of things to handle the square root, but the simplest is to require our field to have a so-called \emph{norm}, $|\pmb{\cdot}|$. It is important to note that if $R$ preserves the metric, then $\mathtt{vol}_g(Rv_1,\dots,Rv_n)=\mathtt{vol}_g(v_1,\dots,v_n)$.
+\end{definition}
+
+\subsection{The Wedge Product}
+
+\noindent Hopefully the previous section motivates the definition of an antisymmetric tensor product.
+
+\begin{definition}(Wedge Product)
+The \emph{wedge product} of two tensors $T:V^{s_1}\times\cdots\times V^{s_k}\to F$ and $Q:V^{t_1}\times\cdots\times V^{t_l}\to F$ is a tensor $T\wedge Q:V^{s_1}\times\cdots\times V^{s_k}\times V^{t_1}\times\cdots\times V^{t_l} \to F$ where
+\[
+(T\wedge Q)(v_1,\dots,v_{k+l})= \sum\limits_{\sigma\in S_{n+m}}\text{sgn}(\sigma)T(v_{\sigma_1},\dots,v_{\sigma_k})Q(v_{\sigma_{n+1}},\dots,v_{\sigma_{k+l}})
+\]
+\end{definition}
+
+\begin{remark}\label{invproof}
+The wedge product antisymmetrizes the tensor product, so it comes with the nice properties of an antisymmetric function that $v_1\wedge v_2=-v_2\wedge v_1$ and that $v\wedge v=0$. We also have that $\mathtt{vol}_\mathbf{b}=\pmb{\omega}_1\wedge\cdots\wedge\pmb{\omega}_n$ and $\mathtt{vol}_g(v_1,\dots,v_n)=\sqrt{\big(g(v_1,\pmb{\cdot})\wedge\cdots\wedge g(v_n,\pmb{\cdot})\big)(v_1,\dots,v_n)}$.
+\end{remark}
+
+\begin{exercise}
+Show that a wedge product of vectors is equivalently zero if and only if its components are linearly dependent. Note also that a simple tensor is equivalently zero if and only if one of its components are equivalently zero.
+\end{exercise}
+
+\begin{remark}
+Note that the wedge product is often normalized 
+\[
+(T\wedge Q)(v_1,\dots,v_{k+l})= \frac{1}{k!l!}\sum\limits_{\sigma\in S_{n+m}}\text{sgn}(\sigma)T(v_{\sigma_1},\dots,v_{\sigma_k})Q(v_{\sigma_{n+1}},\dots,v_{\sigma_{k+l}})
+\]
+Which enforces that $T\wedge1=T$ and if in the presence of a metric $g$ and vectors $\{\mathbf{b}_1,\dots,\mathbf{b}_n\}$ such that $g(\mathbf{b}_i,\mathbf{b}_j)=\delta^i_{\phantom{i}j}$ for all $\mathbf{b}_i,\mathbf{b}_j\in\mathbf{b}$, then $g^{\otimes k}(\mathbf{b}_{i_1}\wedge\dots\wedge\mathbf{b}_{i_k},\mathbf{b}_{j_1}\wedge\dots\wedge\mathbf{b}_{j_k})=\delta^{i_1}_{\phantom{i}j_1}\cdots\delta^{i_k}_{\phantom{i}j_k}$ where $g^{\otimes k}$ is the induced metric on $V^{\otimes k}$. The second property could be recovered from our definition by redefining the induce metric $g^{\otimes k}\to\frac{1}{k!}g^{\otimes k}$.\\
+\indent However, the notation in this document will be cleaner if we don't use this normalization of the wedge product or metric.
+\end{remark}
+
+\begin{exercise}
+Show that the space of antisymmetric covariant tensors denoted of rank $k$ denoted $\Lambda^kV^*$ form a vector space and that there is a linear bijection $\phi:(\Lambda^kV)^*\to\Lambda^kV^*$. The vector space of antisymmetric rank $k$ contravariant tensors is denoted $\Lambda^kV$. The space of symmetric tensors also form a vector space.
+\end{exercise}
+
+\begin{exercise}\label{basis}
+Show that $\dim \Lambda^kV^*=\dim \Lambda^kV=\binom{n}{k}$ where $n=\dim V$ and that the wedge product of degree 1 tensors form a basis for these spaces. (Hint: This was essentially done in Definition~\ref{euc}).
+\end{exercise}
+
+\begin{exercise}
+Construct an analogous product that ``symmetrizes" the tensor product, compute $\dim\bigodot^kV=\dim\bigodot^kV^*$, and show that the symmetric product of degree 1 tensors form a basis for these spaces.
+\end{exercise}
+
+\begin{example}(Grassmann Number)
+For a complex vector space of dimension $n$, we may call $\mathbb{C}\times\Lambda^1V\times\cdots\times\Lambda^nV$ the space spanned by $n$ independent \emph{Grassmann numbers} where basis elements of $V$ are called Grassmann numbers. 
+Multiplication of two Grassmann numbers is defined by the wedge product which is, by construction, another Grassmann number. Grassmann numbers rigorously define the notion of an ``anticommuting number".
+\end{example}
+
+\subsection{The Determinant}
+
+\begin{definition}(Determinant)
+Let $V$ be an $n$-dimensional vector space, and let $A:V\to V$ be a linear map. Define
+\[
+\begin{aligned}
+A^\wedge:\Lambda^nV &\to\Lambda^nV \\
+v_1\wedge\cdots\wedge v_n &\mapsto A(v_1)\wedge\cdots\wedge A(v_n)
+\end{aligned}
+\]
+Since $\Lambda^nV$ is one-dimensional, a linear map on $\Lambda^nV$ can only be multiplication by a constant, so $A^\wedge(v_1\wedge\cdots\wedge v_n)=\lambda (v_1\wedge\cdots\wedge v_n)$. This lambda is defined to be the \emph{determinant} of $A$ denoted $\det A$. It's important to note that since this definition is basis-independent, $\det A$ is the same no matter what basis $A$ may be expressed in.\\
+\indent Note that the determinant is zero if and only if $\{A(v_1),\dots,A(v_n)\}$ are linearly-dependent for all $\{v_1,\dots,v_n\}$ which means $A$ is noninvertible. This is because the definition of linearly-independent allows a construction of $v_1,\dots,v_n\neq0$ such that $A(v_1+\cdots+v_n)=0$ which makes $A$ non-injective.
+\end{definition}
+
+\begin{proposition}
+If a linear map $A$ is written as a matrix (tensor) in some basis $\mathbf{b}$, then
+\[
+\det A=\sum_{\sigma\in S_n}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}1}\cdots A^{\sigma_n}_{\phantom{n}n}
+\]
+\begin{proof}
+\begin{align*}
+&A^\wedge(\mathbf{b}_1\wedge\cdots\wedge \mathbf{b}_{n})=A(\mathbf{b}_1)\wedge\cdots\wedge A(\mathbf{b}_{n})=A^{i_1}_{\phantom{i}1}\mathbf{b}_{i_1}\wedge\cdots\wedge A^{i_{n}}_{\phantom{i}{n}}\mathbf{b}_{i_{n}}\\
+&=\sum\limits_{\sigma\in S_{n}}A^{\sigma_1}_{\phantom{i}1}\mathbf{b}_{\sigma_1}\wedge\cdots\wedge A^{\sigma_{n}}_{\phantom{i}{n}}\mathbf{b}_{\sigma_{n}}=\mathbf{b}_1\wedge\cdots\wedge \mathbf{b}_{n}\sum\limits_{\sigma\in S_{n}}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}1}\cdots A^{\sigma_{n}}_{\phantom{n}{n}}
+\end{align*}
+\end{proof}
+\end{proposition}
+
+\begin{remark}(Laplace Expansion)\label{laplace}
+Define $S^i_n=\{\sigma\in S_n|\sigma_i=1\}$. The familiar matrix calculation of the determinant can be recovered by
+\begin{align*}
+\det A&=\sum_{\sigma\in S_n}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}1}\cdots A^{\sigma_n}_{\phantom{n}n}=\sum\limits_{1\leq i \leq n}\sum_{\sigma\in S^i_n}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}1}\cdots A^{\sigma_n}_{\phantom{n}n}\\
+&=\sum\limits_{1\leq i \leq n}A^1_{\phantom{1}i}\sum_{\sigma\in S^i_n}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}1}\cdots \widehat{A^1_{\phantom{1}i}}  \cdots A^{\sigma_n}_{\phantom{n}n}\\
+&=
+\sum\limits_{1\leq i \leq n}A^1_{\phantom{1}i}(-1)^{i-1}\sum_{\sigma\in S_{n-1}}\text{sgn}(\sigma)A^{1+\sigma_1}_{\phantom{i}1}\cdots A^{1+\sigma_{i-1}}_{\phantom{1}i-1}A^{1+\sigma_{i}}_{\phantom{1}i+1}  \cdots A^{1+\sigma_{n-1}}_{\phantom{n}n}
+\end{align*}
+\indent The $(-1)^{i+1}$ comes from the fact that a permutation $\sigma\in S_n$ is created by permuting objects other than the first object, and then moving the first object to its destination by a sequence of transpositions $\tau_{j,j+1}$ each contributing a $(-1)$. If $A^{\hat{1}}_{\phantom{1}\hat{i}}$ denotes the submatrix obtained from removing the first row and $i$'th column, then
+\[
+\det A=\sum\limits_{1\leq i \leq n}(-1)^{i-1}A^1_{\phantom{1}i}\det(A^{\hat{1}}_{\phantom{1}\hat{i}})
+\]
+\end{remark}
+
+\begin{definition}(Minor and Cofactor)\label{minor}
+Note that the determinant of the submatrix obtained from removing the $i$'th row and $j$'th column from a given matrix is called the \emph{minor} at $(i,j)$ denoted $M_{ij}$ and $C_{ij}\equiv (-1)^{i+j}M_{ij}$ is known as the \emph{cofactor} at $(i,j)$. The determinant may then be written $\det A=\sum\limits_{1\leq j \leq n}A^i_{\phantom{1}j}C_{ij}$ for any $1\leq i \leq n$.
+\end{definition}
+
+\begin{exercise}
+Show that $\det A=\det A^T$.
+\end{exercise}
+
+\begin{exercise}
+Show that $\det(AB)=\det(A)\det(B)$. Namely, $\det(A^{-1})=\frac{1}{\det(A)}$
+\end{exercise}
+
+\begin{exercise}
+For two tuples of linearly-independent vectors $\{v_1,\dots,v_n\}\in V$ and $\{w_1,\dots,w_n\}\in V$, define a linear map $A:V\to V$ such that $A(v_i)=w_i$. Show that $\det A<0\iff \{w_1,\dots,w_n\}$ is negatively oriented with respect to $\{v_1,\dots,v_n\}$. ($\det A>0\iff \{w_1,\dots,w_n\}$ is positively oriented with respect to $\{v_1,\dots,v_n\}$).
+\end{exercise}
+
+\begin{exercise}
+Let $\mathbf{b}$ be a basis over an $n$-dimensional vector space $V$. Show that $v_1\wedge\dots\wedge v_k=\sum\limits_{i_1<\dots<i_k}\det\big((M_i)^a_{\phantom{a}b})\big)\mathbf{b}_{i_1}\wedge\cdots\wedge \mathbf{b}_{i_k}$ where $(M_i)^a_{\phantom{a}b}\equiv v^{i_a}_b$.
+\end{exercise}
+
+\begin{proposition}\label{volprop2}
+For a linear map $A$ and basis $\mathbf{b}$, $\mathtt{vol}_\mathbf{b}(Av_1,\dots,Av_n)=\det(A)\mathtt{vol}_\mathbf{b}(v_1,\dots,v_n)$
+\begin{proof}
+\begin{flalign*}
+&\mathtt{vol}_\mathbf{b}(Av_1,\dots,Av_n)=
+\mathtt{vol}_\mathbf{b}(A^i_{\phantom{i}j_1}v_1^{j_1}\mathbf{b}_i,\dots,A^i_{\phantom{i}j_n}v_n^{j_n}\mathbf{b}_i)\\
+&=\sum_{\sigma\in S_n}\text{sgn}(\sigma)\pmb{\omega}_{\sigma_1}(A^i_{\phantom{i}j_1}v_1^{j_1}\mathbf{b}_i)\times\cdots\times\pmb{\omega}_{\sigma_n}(A^i_{\phantom{i}j_n}v_n^{j_n}\mathbf{b}_i) \\
+&= \sum_{\sigma\in S_n}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}j_1}v_1^{j_1}\times\cdots\times A^{\sigma_n}_{\phantom{i}j_n}v_n^{j_n}\\
+&=\sum_{\sigma\in S_n}\sum_{\rho\in S_n}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}\rho_1}v_1^{\rho_1}\times\cdots\times A^{\sigma_n}_{\phantom{i}\rho_n}v_n^{\rho_n}+\text{terms with }j_k=j_l, k\neq l
+\end{flalign*}
+With a similar argument to that in the proof of Proposition~\ref{volprop}, if $j_k=j_l$ for $k\neq l$ in $\sum_{\sigma\in S_n}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}j_1}v_1^{j_1}\times\cdots\times A^{\sigma_n}_{\phantom{i}j_n}v_n^{j_n}$, then that term is canceled by the term with the same $j_x$'s, but $\sigma'=\tau_{kl}\sigma$. Thus we have 
+\begin{flalign*}
+&\mathtt{vol}_\mathbf{b}(Av_1,\dots,Av_n)=\sum_{\sigma\in S_n}\sum_{\rho\in S_n}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}\rho_1}v_1^{\rho_1}\times\cdots\times A^{\sigma_n}_{\phantom{i}\rho_n}v_n^{\rho_n}
+\end{flalign*}
+We have that $A^{\sigma_1}_{\phantom{i}\rho_1}\cdots A^{\sigma_n}_{\phantom{i}\rho_n}=A^{(\sigma\rho^{-1})_1}_{\phantom{i}1}\cdots A^{(\sigma\rho^{-1})_n}_{\phantom{i}n}$ because if $\rho_i=j$ then $\sigma_i=\sigma(\rho^{-1}(j))$. I will state without proof the standard group theoretic result that for any group $G$ and element $g\in G$, we have the equality of sets $\{gh|h\in G\}=G$ which allows us to write
+\begin{flalign*}
+&\sum_{\sigma\in S_n}\sum_{\rho\in S_n}\text{sgn}(\sigma)A^{\sigma_1}_{\phantom{i}\rho_1}v_1^{\rho_1}\times\cdots\times A^{\sigma_n}_{\phantom{i}\rho_n}v_n^{\rho_n}=\sum_{\sigma\in S_n}\sum_{\rho\in S_n}\text{sgn}(\sigma)A^{(\sigma\rho^{-1})_1}_{\phantom{i}1}\times\cdots\times A^{(\sigma\rho^{-1})_n}_{\phantom{i}n}\\
+&=\sum_{\sigma\in S_n}\sum_{\rho\in S_n}\text{sgn}(\sigma)\text{sgn}(\rho)^2A^{(\sigma\rho^{-1})_1}_{\phantom{i}1}v_1^{\rho_1}\times\cdots\times A^{(\sigma\rho^{-1})_n}_{\phantom{i}n}v_n^{\rho_n}\\
+&=\sum_{\sigma\in S_n}\sum_{\rho\in S_n}\text{sgn}(\sigma)\text{sgn}(\rho^{-1})A^{(\sigma\rho^{-1})_1}_{\phantom{i}1}\cdots A^{(\sigma\rho^{-1})_n}_{\phantom{i}n}\text{sgn}(\rho)v_1^{\rho_1}\times\cdots\times v_n^{\rho_n}\\
+&=\det(A)\sum_{\rho\in S_n}\text{sgn}(\rho)v_1^{\rho_1}\times\cdots\times v_n^{\rho_n}\\
+&=\det(A)\mathtt{vol}_\mathbf{b}(v_1,\dots,v_n)
+\end{flalign*}
+\end{proof}
+\end{proposition}
+
+\begin{remark}(Eigenvalues, Eigenvectors, and Algebraic Closure)\label{eig}
+For a map $A:V\to V$, a nonzero $v\in V$ is an \emph{eigenvector} of $A$ if $Av=\lambda v$ where $\lambda\in F$ is the corresponding \emph{eigenvalue}. With $I$ being the identity map, the map $A-\lambda I$ takes both the zero vector and $v$ to zero which means that it is not invertible and hence $\det(A-\lambda I)=0$ (with the other direction true as well). $\det(A-\lambda I)=0$ is a polynomial in $\lambda$ with coefficients in the base field and is called the \emph{characteristic polynomial} of $A$ whose solutions give all eigenvalues (if any) of $A$.\\
+\indent A field $F$ is called \emph{algebraically closed} if every non-constant polynomial with coefficients in $F$ has at least one root. Therefore a linear map on a vector space over an algebraically closed field always admits at least one nontrivial eigenvalue/eigenvector.\\
+\indent I state without proof that $\mathbb{C}$ is algebraically closed and $\mathbb{R}$ is not (However, $\mathbb{C}$ is the smallest algebraically closed field containing $\mathbb{R}$).
+\end{remark}
+
+\subsection{Inverse Matrix}
+\begin{definition}(Adjugate Map)
+For a linear map $A:V\to V$ where $V$ is an $n$-dimensional vector space, the \emph{adjugate} map $\text{adj}(A)$ is defined by the property
+\[
+\text{adj}(A)(v_1)\wedge v_2\wedge\cdots\wedge v_n=v_1\wedge A(v_2)\wedge\cdots\wedge A(v_n)
+\]
+for any $v_1,\dots,v_n\in V$.
+\end{definition}
+
+\begin{definition}(Cofactor Matrix)
+For a matrix $A$, the \emph{cofactor matrix} $\mathbf{C}$ is the matrix whose entries are the cofactors of $A$ (see Definition~\ref{minor}).
+\end{definition}
+
+\begin{proposition}\label{cofac}
+If $A:V\to V$ is expressed as a matrix in basis $\mathbf{b}$ of $V$, then $\text{adj}(A)=\mathbf{C}^T$ as matrices.
+\begin{proof}
+Using arguments from the proof of Proposition~\ref{asymprop} and Proposition~\ref{laplace}, and with\\ $\hat{\mathtt{I}}=\{1,\dots,i-1,i+1,\dots,n\}$ (analogously define $\hat{\mathtt{J}}$), we may write
+\begin{align*}
+& \text{adj}(A)(v_1)\wedge v_2\wedge\cdots\wedge v_n=v_1\wedge A(v_2)\wedge\cdots\wedge A(v_n)\\
+&\implies \sum\limits_{\sigma\in S_n}\text{sgn}(\sigma)\text{adj}(A)^{\sigma_1}_{\phantom{o}i}v_1^iv_2^{\sigma_2}\cdots v_n^{\sigma_n}
+=\sum_{1\leq j\leq n}\text{adj}(A)^j_{\phantom{j}i}(-1)^{j-1}v^i_1\sum_{\sigma\in S_{n-1}}\text{sgn}(\sigma)v_2^{\hat{\mathtt{J}}_{\sigma_1}}\cdots v_n^{\hat{\mathtt{J}}_{\sigma_{n-1}}}\\
+&\hspace{6.17cm}=\sum_{1\leq i\leq n}v_1^i(-1)^{i-1}
+\sum_{\rho\in S_{n-1}}
+\text{sgn}(\rho)A^{\hat{\mathtt{I}}_{\rho_1}}_{\phantom{p}j_1}v^{j_1}_2\cdots A^{\hat{\mathtt{I}}_{\rho_{n-1}}}_{\phantom{p}j_{n-1}}v^{j_{n-1}}_n\\
+\end{align*}
+\indent Using the same argument from the proofs of Proposition~\ref{volprop} and Proposition~\ref{volprop2}, terms on the right-hand-side for $\rho\in S_{n-1}$ where $j_k=j_l$ for $k\neq l$ will be canceled by the term with the same $j$'s and $\tau_{kl}\circ\rho$.\\
+\indent Since the defining property of $\text{adj}(A)$ holds for all $v_1,\dots,v_n$ and by the paragraph directly above, we may match terms and get 
+\begin{align*}
+&(-1)^{j-1}\text{sgn}(\sigma)v_1^iv_2^{\hat{\mathtt{J}}_{\sigma_1}}\cdots v_n^{\hat{\mathtt{J}}_{\sigma_{n-1}}}\text{adj}(A)^j_{\phantom{j}i}=(-1)^{i-1}v_1^iv_2^{\hat{\mathtt{J}}_{\sigma_1}}\cdots v_n^{\hat{\mathtt{J}}_{\sigma_{n-1}}}\sum_{\rho\in S_{n-1}}
+\text{sgn}(\rho)A^{\hat{\mathtt{I}}_{\rho_1}}_{\phantom{p}\hat{\mathtt{J}}_{\sigma_1}}\cdots A^{\hat{\mathtt{I}}_{\rho_{n-1}}}_{\phantom{p}\hat{\mathtt{J}}_{\sigma_{n-1}}}\\
+&=(-1)^{i-1}v_1^iv_2^{\hat{\mathtt{J}}_{\sigma_1}}\cdots v_n^{\hat{\mathtt{J}}_{\sigma_{n-1}}}\text{sgn}(\sigma)\sum_{\rho\in S_{n-1}}
+\text{sgn}(\rho)A^{\hat{\mathtt{I}}_{\rho_1}}_{\hat{\mathtt{J}}_1}\cdots A^{\hat{\mathtt{I}}_{\rho_{n-1}}}_{\hat{\mathtt{J}}_{n-1}}=(-1)^{i-1}v_1^iv_2^{\hat{\mathtt{J}}_{\sigma_1}}\cdots v_n^{\hat{\mathtt{J}}_{\sigma_{n-1}}}\text{sgn}(\sigma)\det(A^{\hat{i}}_{\phantom{i}\hat{j}})\\
+&\implies \text{adj}(A)^j_{\phantom{j}i}=(-1)^{i+j}\det(A^{\hat{i}}_{\phantom{i}\hat{j}})=(\mathbf{C}^T)^j_{\phantom{j}i}
+\end{align*}
+
+\end{proof}
+\end{proposition}
+
+\begin{proposition}(Inverse Matrix)
+For linear $A:V\to V$ where $\mathbf{b}$ is a basis of $V$ with dual $\pmb{\omega}$, $A^{-1}:V \to V$ is given by
+\[
+A^{-1}=\frac{\text{adj(A)}}{\det(A)}
+\]
+\begin{proof}
+\[
+\text{adj}(A)\big(A(v_1)\big)\wedge v_2\wedge \cdots\wedge v_n=A(v_1)\wedge\cdots\wedge A(v_n)=\det(A)v_1\wedge\cdots\wedge v_n
+\]
+By Exercise~\ref{basis}, simple wedge products form a basis for antisymmetric tensors, so we've shown that $\frac{1}{\det A}\text{adj}(A)\big(A(v_1)\big)=v_1+\delta$ where $\delta\in\text{span}\{v_2,\dots,v_n\}$. We want to show $\delta=0$.\\
+\newline
+Suppose the $v_i$'s are linearly-independent. We have $\delta=c^iv_i$, and for contradiction, suppose $\delta\neq0$, so $c^j\neq0$ for some $j\neq1$. We have
+\begin{align*}
+&\frac{1}{\det A}\text{adj}(A)\big(A(v_1)\big)\wedge v_1\wedge\cdots\wedge v_{j-1}\wedge v_{j+1}\wedge\cdots\wedge v_n\\
+&=(v_1+\delta)\wedge v_1\wedge\cdots\wedge v_{j-1}\wedge v_{j+1}\wedge\cdots\wedge v_n\\
+&=0+\delta\wedge v_1\wedge\cdots\wedge v_{j-1}\wedge v_{j+1}\wedge\cdots\wedge v_n\\
+&=c^j\times v_j\wedge v_1\wedge\cdots\wedge v_{j-1}\wedge v_{j+1}\wedge\cdots\wedge v_n\neq0
+\end{align*}
+Where the inequality is given by Exercise~\ref{invproof}. But by the first part of the proof, we have
+\begin{align*}
+&\frac{1}{\det A}\text{adj}(A)\big(A(v_1)\big)\wedge v_1\wedge\cdots\wedge v_{j-1}\wedge v_{j+1}\wedge\cdots\wedge v_n=\frac{1}{\det A}\det(A)v_1\wedge v_1\wedge\cdots=0
+\end{align*}
+This is a contradiction, so $\delta=0$ and the result is shown.
+\end{proof}
+Note that this with the result of Proposition~\ref{cofac} gives a matrix form for the inverse of a linear map.
+\end{proposition}
+
+\subsection{Metrics Again}
+
+\begin{definition}(Gram Determinant/Matrix)
+$n$ vectors $\mathtt{v}=\{v_1,\dots,v_n\}$ of an $n$-dimensional vector space $V$ with metric $g$ may form a matrix denoted $(G_\mathtt{v})^i_{\phantom{i}j}\equiv g(v_i,v_j)$ called the \emph{Gram matrix}. The determinant of this matrix is called the \emph{Gram determinant}, and indeed we have secretly used it in our definition of the metric volume $\mathtt{vol}_g(v_1,\dots,v_n)=\sqrt{|\det g(v_i,v_j)|}$.
+\end{definition}
+
+\begin{exercise}
+If $g$ is a metric on vector space $V$, let $g^{\otimes k}$ be the metric induced by $g$ on $V^{\otimes k}$. Show that $g^{\otimes k}(v_1\wedge\dots\wedge v_k,w_1\wedge\dots\wedge w_k)=\det\big(g(v_i,w_j)\big)$.
+\end{exercise}
+
+\begin{theorem}(Signature and Sylvester's Law of Inertia)
+For any real vector space $V$ with metric $g$, there exists a unique (up to permutation) basis $\mathbf{b}$ such that $g(\mathbf{b}_i,\mathbf{b}_j)=\pm\delta^i_{\phantom{i}j}$. We call this basis \emph{pseudo-orthonormal}. The number of positive diagonal elements is denoted $v$ and the number of negative diagonal elements is denoted $p$ and the \emph{signature} of the metric is denoted $\text{sig}(g)=(v,p)$.\\
+\indent If $g$ is allowed to be degenerate, then the statement is that $g(\mathbf{b}_i,\mathbf{b}_j)=\pm\delta^i_{\phantom{i}j}$ or $0$ and the signature is denoted by three numbers $(v,p,r)$ where $r$ is the number of diagonal elements that are $0$.\\
+\indent A nondegenerate metric with signature $(v,p)$ is called \emph{Riemannian} if $p=0$ and is called \emph{pseudo-Riemannian} if $p\neq0$.
+\begin{proof}
+The proof is standard and will not be repeated here.
+\end{proof}
+\end{theorem}
+
+\begin{proposition}\label{sig}
+If $V$ is a real vector space with metric $g$ of signature $(v,p)$, then for any $v_1,\dots,v_n\in V$, $\text{sgn}\big(\det g(v_i,v_j)\big)=(-1)^p$.
+\begin{proof}
+Define the matrix $M^i_{\phantom{i}j}=v_j^i$ whose columns are the vectors $v_i$. Then the Gram matrix $g(v_i,v_j)=(M^T)^p_{\phantom{i}i}g_{pq}M^q_{\phantom{q}j}=M^TgM$. So $\det\big(g(v_i,v_j)\big)=\det(M^TgM)=\det(M^T)\det(g)\det(M)=(-1)^p\det(M)^2$. Note that $\mathtt{vol}(v_1,\dots,v_n)=\det M$
+\end{proof}
+Thus, in the case of a real vector space, the right-hand side of Proposition~\ref{volprop} is safely always positive, and the norm in Definition~\ref{metvol} may be neglected if $p$ is even in $\text{sig}(g)=(v,p)$.
+\end{proposition}
+
+\begin{exercise}
+For any linear map $A:V\to V$, show that $\mathtt{vol}_g(Av_1,\dots,Av_n)=|\det A|\mathtt{vol}_g(v_1,\dots,v_n)$.
+\end{exercise}
+
+\begin{remark}\label{levi}(Levi-Civita)
+The fully-antisymmetric \emph{Levi-Civita} symbol $\epsilon_{abc\cdots}$ is defined such that $\epsilon_{123\cdots}=+1$ and all other indices are given by antisymmetry. If $T$ is a tensor over an $n$-dimensional vector space, with sum over repeated indices implied, one can check that $\epsilon_{i_1\cdots i_n}T^{i_1\cdots i_n}=\sum\limits_{\sigma\in S_n}\text{sgn}(\sigma)T^{\sigma_1\cdots\sigma_n}$ and so this symbol provides an alternative notation to many of the formulas in this section. It's important to note that the Levi-Civita symbol is a symbol and NOT A TENSOR. Upper versus lower indices is purely notational convenience. One can check that if it were a tensor, the antisymmetry property would not be preserved under a change of basis, so it wouldn't be a very useful object.\\
+\indent However, there is a special case where the antisymmetry is preserved under basis transformations known as the (contravariant) \emph{Levi-Civita tensor} (or \emph{volume form} c.f. Definition~\ref{volform}) over an $n$-dimensional vector space which is defined on any positively-oriented basis $\mathbf{b}$ as $E=\sqrt{|\det g(\mathbf{b}_i,\mathbf{b}_j)|}\epsilon^{i_1\cdots i_n}$.
+\end{remark}
+
+\begin{exercise}
+Show that lowering the indices of the covariant Levi-Civita tensor gives $\frac{\text{sgn}(\det g(\mathbf{b}_i,\mathbf{b}_j)}{\sqrt{|\det g(\mathbf{b}_i,\mathbf{b}_j)|}}\epsilon_{i_1\cdots i_n}$
+\end{exercise}
+
+\subsection{The Hodge Star}
+
+We will abuse notation by letting $g$ denote $g^{\otimes k}$.\\
+
+\noindent For $\dim V=n$, since we have $\dim \Lambda^kV=\dim \Lambda^{n-k}V$, one may ask if there is a canonical bijection between the two. The answer is no because for $\alpha\in \Lambda^kV$ and $\beta\in\Lambda^{n-k}V$, we have $\alpha\wedge\beta\in\Lambda^nV$. Since we know $\Lambda^nV$ is one-dimensional, $\Lambda^nV$ is not much different from the base field $F$, so we may identify $\Lambda^{n-k}V$ with $(\Lambda^{k}V)^*$, and we know there is no canonical bijection between a vector space and its dual.\\
+\indent However there \emph{is} a canonical bijection between a vector space and its dual in the presence of a metric. This bijection between $\Lambda^kV$ and $\Lambda^{n-k}V$ is known as the \emph{Hodge star}.
+
+\begin{definition}(Volume Form)\label{volform}
+Let $V$ be a vector space with basis $\mathbf{b}$, dual basis $\pmb{\omega}$, and metric $g$. Define the \emph{volume form} $\omega\in\Lambda^nV^*$ to be 
+\[
+\omega=\sqrt{|\det g(\mathbf{b}_i,\mathbf{b}_j)|}\pmb{\omega}_1\wedge\cdots\wedge\pmb{\omega}_n
+\]
+\end{definition}
+
+\begin{exercise}
+Show that the volume form is basis-independent up to a sign or \emph{orientation}.
+\end{exercise}
+
+\begin{definition}(Hodge Star)\label{hod}
+\indent Let $V$ be a vector space with metric $g$ of signature $(v,p)$. Let $\mu\equiv g^{-1}(\omega,\pmb{\cdot})$ be the canonical (up to orientation) basis element of $\Lambda^nV$ associated with $g$.\\
+\indent Let $\beta\in\Lambda^kV$, the \emph{Hodge star} $\star \beta\in\Lambda^{n-k}V$ is the unique element of $\Lambda^{n-k}V$ whose action on $\Lambda^kV$ is the same as that of $g(\beta,\pmb{\cdot})$ i.e. $\alpha\wedge\star\beta=g(\beta,\alpha)\mu$ for all $\alpha\in\Lambda^kV$.\\
+\newline
+In any basis $\mathbf{b}$ of $V$, we have
+\[
+\star(\mathbf{b}_{i_1}\wedge\dots\wedge\mathbf{b}_{i_k})=\frac{\sqrt{|\det\big(g(\mathbf{b}_j,\mathbf{b}_l)\big)|}}{(n-k)!}\sum\limits_{\sigma\in S_n}\text{sgn}(\sigma)g_{\sigma_1i_1}\cdots g_{\sigma_ki_k}\mathbf{b}_{\sigma_{k+1}}\wedge\cdots\wedge\mathbf{b}_{\sigma_n}
+\]
+\end{definition}
+
+\noindent Note that the Hodge star inherits orientation dependence from the volume form and inherits linearity from the metric.
+
+\begin{exercise}
+Check that for $\mathbf{b}$ pseudo-orthonormal, then
+\[
+\star(\mathbf{b}_{i_1}\wedge\dots\wedge\mathbf{b}_{i_k})=\text{sgn}(\{i_1,\dots,i_n\})g_{i_1i_1}\cdots g_{i_ki_k}\mathbf{b}_{i_{k+1}}\wedge\cdots\wedge\mathbf{b}_{i_n}
+\]
+\end{exercise}
+
+\begin{exercise}
+We may conventionally define $\Lambda^0V\equiv F$ and
+\begin{align*}
+g^{\otimes 0}:F\times F &\to F\\
+(1,1)&\mapsto 1
+\end{align*}
+With this metric, show that $\star 1=\mu$.
+\end{exercise}
+
+\begin{exercise}
+Verify that the basis-dependent formula of the Hodge star satisfies the defining property in Definition~\ref{hod}.
+\end{exercise}
+
+\begin{exercise}
+Show that the Hodge star is a bijection or equivalently that for $\beta\in\Lambda^kV$, $\star\beta$ that satisfies the defining property of the Hodge star is unique.
+\end{exercise}
+
+\begin{exercise}
+For an $n$-dimensional vector space $V$ with $v\in V$, $\star v\in\Lambda^{n-1}V$, so $g^{-1}(\star v,\pmb{\cdot})\in\Lambda^{n-1}V^*$. Where, $\omega$ is the volume form, define the map
+\[
+\begin{gathered}
+\phi_v:\Lambda^{n-1}V\to F\\
+\alpha\mapsto\omega(v\wedge\alpha)
+\end{gathered}
+\]
+Show that $\phi_v=g^{-1}(\star v,\pmb{\cdot})$.
+\end{exercise}
+
+\begin{proposition}
+Let $g$ be a metric of signature $(v,p)$. Then$\star(\star\beta)\equiv\star\star\beta=(-1)^{k(n-k)}(-1)^p$
+\begin{proof}(Double Hodge Star)
+It is sufficient to show this on basis elements. Let $\mathbf{b}$ be pseudo-orthonormal.
+\begin{align*}
+\star\star(\mathbf{b}_{i_1}\wedge\dots\wedge\mathbf{b}_{i_k})&=\text{sgn}(i_1,\dots,i_n)g_{i_1i_1}\cdots g_{i_ki_k}\star(\mathbf{b}_{i_{k+1}}\wedge\cdots\wedge\mathbf{b}_{i_n})\\
+&=\text{sgn}(i_1,\dots,i_n)\text{sgn}(i_{k+1},\dots,i_n,i_1,\dots,i_k)g_{i_1i_1}\cdots g_{i_ni_n}\mathbf{b}_{i_1}\wedge\dots\wedge\mathbf{b}_{i_k}\\
+&=(-1)^{k(n-k)}(-1)^p\mathbf{b}_{i_1}\wedge\dots\wedge\mathbf{b}_{i_k}
+\end{align*}
+\end{proof}
+\noindent This allows the identification $\star^{-1}=(-1)^{k(n-k)}(-1)^p\star$.
+\end{proposition}
+
+\subsection{The Cross Product}
+
+\begin{proposition}\label{cross}
+In an pseudo-orthonormal basis $\mathbf{b}$ with respect to a metric $g$ on an $n$-dimensional vector space $V$
+\[
+\star(v_1\wedge\dots\wedge v_k)=\frac{1}{(n-k)!}\sum\limits_{\sigma\in S_n}\text{sgn}(\sigma)g_{\sigma_1\sigma_1}\cdots g_{\sigma_k\sigma_k}v_1^{\sigma_1}\cdots v_k^{\sigma_k}\mathbf{b}_{\sigma_{k+1}}\wedge\cdots\wedge\mathbf{b}_{\sigma_n}
+\]
+\begin{proof}
+\begin{align*}
+&\star(v_1\wedge\dots\wedge v_k)=\star\sum_{i_1<\cdots<i_k}\det(v^{i_a}_b)\mathbf{b}_{i_1}\wedge\cdots\wedge\mathbf{b}_{i_k}\\&=\sum_{i_1<\cdots<i_k}\det(v^{i_a}_b)\text{sgn}(\{i_1,\dots,i_n\})g_{i_1i_1}\cdots g_{i_ki_k}\mathbf{b}_{i_{k+1}}\wedge\cdots\wedge\mathbf{b}_{i_n}\\
+&=\sum_{\tau\in\text{Sh}(k,n-k)}\text{sgn}(\tau)\det(v^{\tau_a}_b)g_{\tau_1\tau_1}\cdots g_{\tau_k\tau_k}\mathbf{b}_{\tau_{k+1}}\wedge\cdots\wedge\mathbf{b}_{\tau_n}
+\end{align*}
+Where $\text{Sh}(k,n-k)=\{\sigma\in S_n|\sigma_1<\cdots<\sigma_k\text{ and }\sigma_{k+1}<\cdots<\sigma_n\}$ is the set of $(k,n-k)$ \emph{shuffles}. This substitution is allowed because the choice of $i_{k+1},\dots,i_n$ is actually arbitrary.\\
+Now proceed from the other side using the standard result\\
+\[\sum\limits_{\sigma\in S_n}f(\sigma)=\sum\limits_{\tau\in \text{Sh}(k,n-k)}\sum\limits_{\rho\in S_k}\sum\limits_{\sigma\in S_{n-k}}f(\tau\circ(\rho\oplus\sigma))\] where $\rho\oplus\sigma\equiv\{\rho_1,\dots,\rho_k,\sigma_1+k,\dots,\sigma_{n-k}+k\}\in S_n$. This decomposition is to say that a permutation of $n$ elements can be obtained by permuting smaller sets of $k$ and $n-k$ elements and then shuffling those two permutations together. We have
+\begin{align*}
+&\frac{1}{(n-k)!}\sum\limits_{\sigma\in S_n}\text{sgn}(\sigma)g_{\sigma_1\sigma_1}\cdots g_{\sigma_k\sigma_k}v_1^{\sigma_1}\cdots v_k^{\sigma_k}\mathbf{b}_{\sigma_{k+1}}\wedge\cdots\wedge\mathbf{b}_{\sigma_n}\\
+&=\frac{1}{(n-k)!}\sum\limits_{\tau\in \text{Sh}(k,n-k)}\sum\limits_{\rho\in S_k}\sum\limits_{\sigma\in S_{n-k}}\text{sgn}(\tau)\text{sgn}(\sigma)\text{sgn}(\rho)g_{\tau_{\rho_1}\tau_{\rho_1}}\cdots g_{\tau_{\rho_k}\tau_{\rho_k}}v_1^{\tau_{\rho_1}}\cdots v_k^{\tau_{\rho_k}}\mathbf{b}_{\tau_{\sigma_1}}\wedge\cdots\wedge\mathbf{b}_{\tau_{\sigma_{n-k}}}\\
+&=\frac{1}{(n-k)!}\sum\limits_{\tau\in \text{Sh}(k,n-k)}\sum\limits_{\sigma\in S_{n-k}}\text{sgn}(\tau)\text{sgn}(\sigma)\det(v^{\tau_a}_b)g_{\tau_1\tau_1}\cdots g_{\tau_k\tau_k}\mathbf{b}_{\tau_{k+1}}\mathbf{b}_{\tau(\sigma_1+k)}\wedge\cdots\wedge\mathbf{b}_{\tau(\sigma_{n-k}+k)}\\
+&=\sum\limits_{\tau\in \text{Sh}(k,n-k)}\text{sgn}(\tau)\det(v^{\tau_a}_b)g_{\tau_1\tau_1}\cdots g_{\tau_k\tau_k}\mathbf{b}_{\tau_{k+1}}\wedge\cdots\wedge\mathbf{b}_{\tau_{{n}}}
+\end{align*}
+Where the last step may be taken by realizing that the factor of $\text{sgn}(\sigma)$ cancels out the action of $\sigma$ on the indexing of the wedge product, so $\text{sgn}(\sigma)\mathbf{b}_{\tau(\sigma_1+k)}\wedge\cdots\wedge\mathbf{b}_{\tau(\sigma_{n-k}+k)}=\mathbf{b}_{\tau_{k+1}}\wedge\cdots\wedge\mathbf{b}_{\tau_n}$, and the leftover sum gives a factor of $(n-k)!$
+\end{proof}
+\noindent Note that this may be interpreted as $\star(v_1\wedge\cdots\wedge v_k)=\frac{1}{(n-k)!}\det M$ where $M^i_{\phantom{i}j}=
+\begin{cases}
+g_{ii}v^i_j & \text{if } i \leq k,\\
+\mathbf{b}_i & \text{if } i > k.
+\end{cases}$ with multiplication in the determinant being the wedge product. I'm not sure if this interpretation points to a deeper meaning or is just a coincidence.
+\end{proposition}
+
+\begin{exercise}
+We showed in the proof of Proposition~\ref{cross} that 
+\begin{align}
+\star(v_1\wedge\dots\wedge v_k)&=\frac{1}{(n-k)!}\sum\limits_{\sigma\in S_n}\text{sgn}(\sigma)g_{\sigma_1\sigma_1}\cdots g_{\sigma_k\sigma_k}v_1^{\sigma_1}\cdots v_k^{\sigma_k}\mathbf{b}_{\sigma_{k+1}}\wedge\cdots\wedge\mathbf{b}_{\sigma_n}\\&=\sum\limits_{\tau\in \text{Sh}(k,n-k)}\text{sgn}(\tau)\det(v^{\tau_a}_b)g_{\tau_1\tau_1}\cdots g_{\tau_k\tau_k}\mathbf{b}_{\tau_{k+1}}\wedge\cdots\wedge\mathbf{b}_{\tau_{{n}}}
+\end{align}
+Show that the factor of $\frac{1}{(n-k)!}$ may also be dropped in Proposition~\ref{hod} by writing
+\[
+\star(\mathbf{b}_{i_1}\wedge\dots\wedge\mathbf{b}_{i_k})=\sqrt{|\det\big(g(\mathbf{b}_j,\mathbf{b}_l)\big)|}\sum\limits_{\tau\in \text{Sh}(k,n-k)}\text{sgn}(\tau)g_{\tau_1i_1}\cdots g_{\tau_ki_k}\mathbf{b}_{\tau_{k+1}}\wedge\cdots\wedge\mathbf{b}_{\tau_n}
+\]
+\end{exercise}
+
+\begin{exercise}
+What is the statement of Proposition~\ref{cross} for a a basis that is not necessarily pseudo-orthonormal?
+\end{exercise}
+    
+\begin{definition}(Cross Product)
+Let $V$ be a 3-dimensional vector space with Riemannian metric. The \emph{cross product} on $V$ is the map $\times:V\times V\to V$ where $u\times v\equiv\star (u\wedge v)$.\\
+\indent Note that the Hodge star's dependence on the orientation of $V$ encodes the arbitrary choice of the so-called \emph{right hand rule} to compute the direction of the cross product.\\
+\newline
+Proposition~\ref{cross} recovers the familiar definition of the cross product $u\times v=\sum\limits_{\sigma\in S_3}\text{sgn}(\sigma)u^{\sigma_1}v^{\sigma_2}\mathbf{b}_{\sigma_3}=(u^2v^3-v^2u^3)\mathbf{b}_1-(u^1v^3-v^3u^1)\mathbf{b}_2+(u^1v^2-v^1u^2)\mathbf{b}_3$
+\end{definition}
+
+\begin{exercise}
+Check that $\star (u\times v)=u\wedge v$.
+\end{exercise}
+
+\section{Representation Theory}
+\begin{definition}(Group)\label{groupdef}
+A \emph{group} is a set $G$ together with a binary operation
+\[
+\cdot : G \times G \to G
+\]
+satisfying:
+\begin{enumerate}
+    \item (Associativity) $(g \cdot h) \cdot k = g \cdot (h \cdot k)$ for all $g,h,k \in G$,
+    \item (Identity) there exists $e \in G$ such that $e \cdot g = g \cdot e = g$ for all $g \in G$,
+    \item (Inverse) for each $g \in G$, there exists $g^{-1} \in G$ such that $g \cdot g^{-1} = g^{-1} \cdot g = e$.
+\end{enumerate}
+Often the ``$\cdot$" is omitted for notational convenience.
+\end{definition}
+
+\begin{exercise}
+Check that the set of $R$'s that satisfy the identity in Exercise~\ref{gp} form a group. Identify the group of matrices that preserve the basis metric Example~\ref{basmet}.
+\end{exercise}
+
+\begin{exercise}
+Check that tensors on the same domain form a group under addition and invertible linear maps of the form $A:V\to W$ form a group under composition (matrix multiplication).
+\end{exercise}
+
+\begin{definition}(Representation)\label{repdef}
+A \emph{representation} of a group $G$ on a vector space $V$ is a function
+\[
+\rho : G \to \mathrm{GL}(V)
+\]
+such that
+\[
+\rho(gh) = \rho(g) \rho(h) \quad \text{for all } g,h \in G.
+\]
+where $GL(V)$ is the group of invertible linear maps $g:V\to V$\footnote{This is called a group \emph{homomorphism} from the group $G$ to the group $GL(V)$}. 
+When the representation is clear, the operation $\rho(g)v$ may be written $g\cdot v$.
+\end{definition}
+Oftentimes in the presence of a representation, a change of basis $T_{a_1\dots a_k}^{\alpha_1\dots\alpha_l}[\rho(g)\mathbf{b}]$ as in Theorem~\ref{thm} is more fundamentally tied to the group element $g$ than the matrix $\rho(g)$.
+
+\subsection{A Physics Example}\label{physics}
+\indent In special relativity, a change in reference frame is exactly the action of an element of the Lorentz group $SL(2,\mathbb{C})$\footnote{Actually, $SL(2,\mathbb{C})$ is the so-called \emph{double cover} of the more physical \emph{proper orthochronous} Lorentz group $SO^\uparrow(1,3)$. While the Lorentz representation is typically defined on $SO^\uparrow(1,3)$, it's completely fine to trivially extend it to a representation on $SL(2,\mathbb{C})$.\\
+\indent The double cover property is necessary for the spinor property that a rotation of $2\pi$ is not the same as a rotation of $4\pi$ even though both transformations correspond to the same element in $SO^\uparrow(1,3)$.\\} on your basis. Thus, a \emph{Lorentz tensor} is one that transforms like $T_{a_1\dots a_k}^{\alpha_1\dots\alpha_l}[\Lambda(g)\mathbf{b}_{\text{Lorentz}}]$ under the action of $g\in SL(2,\mathbb{C})$ where $\Lambda:SL(2,\mathbb{C})\to GL(V)$ is the \emph{Lorentz representation}.\\
+\indent One can understand a \emph{spinor}\footnote{While this definition is serviceable in physics practice, it sweeps a lot of mathematics under the rug.} as a tensor that transforms like $T_{a_1\dots a_k}^{\alpha_1\dots\alpha_l}[\mathtt{S}(g)\mathbf{b}_{\text{spinor}}]$ where $\mathtt{S}:SL(2,\mathbb{C})\to GL(W)$ is a \emph{spinor representation} (there are several ``spinor" representations e.g. left-handed Weyl, right-handed Weyl, Dirac, and more)\\
+\indent We can say our tensor \emph{lives} in the Lorentz representation or spinor representation. These should not be thought of as the same space, and in fact, the vector spaces $V$ and $W$ may not even have the same dimension! A Lorentz tensor is a tensor over the spacetime vector space for which $\mathbf{b}_{\text{Lorentz}}$ is a basis, and a spinor is a tensor over an internal vector space for which $\mathbf{b}_{\text{spinor}}$ is a basis.\\
+\indent Although both of these are ``tensors" in the sense of this document, spinors are actually far more subtle objects and in practice are treated as distinct from what we call tensors.
+
+\subsection{Equivalence and Irreducibility}
+
+\begin{definition}(Equivalence)
+An \emph{equivariant map} (or $G$\emph{-linear} map) of two representations $\rho:G\to GL(V)$ and $\pi:G\to GL(W)$ is a linear map $A:V\to W$ such that for all $g\in G$ we have the equality of maps $A\circ \rho(g)=\pi(g)\circ A$.\\
+\indent $A$ is an \emph{equivalence} of representations if it is invertible (namely, $\dim V=\dim W)$, and the representations $\rho$ and $\pi$ are said to be \emph{equivalent}.\\
+\indent The equivalence condition may be written as $\rho(g)=A^{-1}\pi(g)A$ which may be interpreted as $\rho$ and $\pi$ are equal up to a change of basis.
+\end{definition}
+
+\begin{definition}(Invariant Subspace)
+Let $U\subset V$ be a subspace and $\rho:G\to GL(V)$ be a representation. $U$ is said to be \emph{invariant} under $\rho$ (or $\rho$\emph{-invariant}) if $\rho(G)\cdot U\equiv\{g\cdot u|g\in G,u\in U\}=U$. $V$ and $\{0\}$ are invariant subspaces in any representation.
+\end{definition}
+
+\begin{definition}(Irreducibility)
+A representation $\rho:G\to GL(V)$ is called \emph{irreducible} if the only $\rho$-invariant subspaces are $V$ and $\{0\}$, otherwise it is called \emph{reducible}.
+\end{definition}
+
+\begin{lemma}(Schur's Lemma)\\
+Define irreducible, finite-dimensional representations $\rho:G\to GL(V)$ and $\pi:G\to GL(W)$ and $A:V\to W$ an equivariant map between $\rho$ and $\pi$.\\
+(1) If $\dim V\neq\dim W$, then $A$ is the zero map.\\
+(2) If $\dim V=\dim W$, then $A$ is zero or invertible.
+\begin{proof}
+    \phantom{a}
+\begin{enumerate}
+    \item If $\dim V<\dim W$, then $\operatorname{im}A\neq W$. Then for $\pi(g)$ acting on 
+any element in the image $A(v)$, we have $\pi(g)\cdot A(v)=A(\rho(g))$ thus the image is invariant. If $\dim V>\dim W$, then the kernel is invariant. 
+The only way for this to be compatible with irreducibility is if $A$ is the zero map.
+    \item In the equal dimension case, the argument above still applies, so if $A$ is nonzero, it must have zero kernel, so 
+    it's injective, and by dimension counting, it's surjective.
+\end{enumerate}
+\end{proof}
+\end{lemma}
+
+\begin{proposition}
+If $\rho:G\to GL(V)$ ($V$ algebraically closed) is an irreducible representation and $A$ commutes with $\rho$, that is $A\rho(g)=\rho(g)A$ for all $g\in G$, then $A$ is proportional to the identity map $I$.
+\begin{proof}
+By Remark~\ref{eig}, $V$ being algebraically closed implies that an invertible $A$ admits a nonzero eigenvector. If $Av=\lambda v$ for $\lambda\in F$ and $v\neq 0$, we have
+\[
+(A-\lambda I)\rho(g)v=\rho(g)(A-\lambda I)v
+\]
+This shows that $\ker(A-\lambda I)=\{v\in V \,|\, (A-\lambda I)v=0\}$ is a $\rho$-invariant subspace of $V$. Since $\rho$ is irreducible, $\ker(A-\lambda I)=V$ since $\ker(A-\lambda I)\neq\{0\}$ because $v\in\ker(A-\lambda I)$. This shows that $A=\lambda I$, and indeed, any scalar multiple of $I$ commutes with $\rho$.
+\end{proof}
+Additionally, this means that (finite dimensional) irreducible representations of groups with commutative product (so-called \emph{abelian} groups) are one-dimensional.
+\end{proposition}
+
+\subsection{Sums and Products}
+
+\begin{definition}\label{ds2}(Direct Sum)\footnote{``$\oplus$" is used in the sense of Remark~\ref{ds1}.}
+For representations $\rho:G\to GL(V)$ and $\pi:G\to GL(W)$, the \emph{direct sum} (\emph{sum} for short) of representations is the representation $\rho\oplus\pi:G\to V\oplus W$ where $(\rho\oplus\pi)(v,w)\equiv\big(\rho(v),\pi(w)\big)$. The image matrices of a direct sum of representations are block diagonal in a basis that separates $V$ and $W$.\\
+\indent If a representation can be expressed as a sum of representations, it is called \emph{decomposable}. Otherwise, it is called \emph{indecomposable}.
+\end{definition}
+
+\begin{remark}
+It is worthwhile to ask if any reducible representation can be expressed as a direct sum of irreducible representations. That is, does indecomposability imply irreducibility.\\
+\indent The answer is no, illustrated by the following counterexample \footnote{This example is given in \emph{Hall (2015)} Theorem 4.28 which gives an explicit proof of incomplete reducibility.}
+\begin{align*}
+\rho : \mathbb{R} &\longrightarrow GL(\mathbb{R}^2) \\
+x &\longmapsto 
+\begin{pmatrix}
+1 & x \\
+0 & 1
+\end{pmatrix}.
+\end{align*}
+The span of $\left(\begin{smallmatrix} 1 \\ 0 \end{smallmatrix}\right)$ is obviously a subrepresentation, so this representation is not irreducible. But it can be checked (with an eigenvector argument) that this matrix is non-diagonalizable (indeed it is a Jordan block), so in NO basis is it a direct sum of nontrivial representations.\\
+\indent In general (for finite dimensions), if $V_1$ is a subrepresentation, the image matrices of the representation may always be expressed with a zero block in the bottom left.
+Thus, a representation is irreducible if at least one of its image matrices does not have this block structure. 
+If a representation can be expressed with zero blocks on its bottom-left and upper-right, then it is decomposable. 
+Schematically,
+
+\[
+\begin{array}{ccc}
+\begin{pmatrix}
+A & B \\
+C & D
+\end{pmatrix}
+&
+\begin{pmatrix}
+A & B \\
+0 & D
+\end{pmatrix}
+\quad
+\begin{pmatrix}
+A & 0 \\
+B & D
+\end{pmatrix}
+&
+\begin{pmatrix}
+A & 0 \\
+0 & D
+\end{pmatrix}
+\\[1em]
+\text{Irreducible and Indecomposable} & \text{Reducible and Indecomposable} & \text{Reducible and Decomposable}
+\end{array}
+\]
+\end{remark}
+
+\begin{definition}(Complete Reducibility)
+A representation is called \emph{completely reducible} if it may be expressed as a direct sum of irreducible representations. It can be shown that finite-dimensional representations of a group $G$ are always completely reducible if $G$ is so-called \emph{compact} (e.g. finite/countable/bounded), but I will not discuss this further.
+\end{definition}
+
+\begin{proposition}
+If a (finite-dimensional) representation can be expressed as a sum of irreducible representations, that sum is unique up to order and equivalence on the factors.
+\begin{proof}
+Suppose $V=U_1\oplus\cdots\oplus U_l=W_1\oplus\cdots\oplus W_k$, and suppose for $\rho:G\to GL(V)$, we have $\rho=\psi_1\oplus\cdots\oplus\psi_l=\phi_1\oplus\cdots\oplus\phi_k$ where $\psi_i:G\to GL(U_i)$ and $\phi_i:G\to GL(W_i)$ are irreducible.\\
+\indent Let $\pi_{W_j}:V\to W_j$ be the canonical projection. For $v\in V_i\subset V$, let $v=w_j+w'$ for some $i$ and $j$ where $w_j\in W_j\subset V$ and $\pi(w')=0$ (note that this sum decomposition is always possible). Then we have 
+$$\pi_{W_j}(g\cdot v)=\pi_{W_j}(g\cdot w_j+g\cdot w')=\pi_{W_j}(g\cdot w_j)=g\cdot w_j=g\cdot\pi_{W_j}(v)$$
+where we've used that the $W_j$'s are irreducible and so do not ``mix" under $\rho$. This shows that the projection map is equivariant, so by Schur's lemma, it's either zero or invertible, but since $\pi_{W_j}$ cannot be zero on all $V_i$'s, there exists a $V_j$ such that $W_j$ and $V_j$ are linearly bijective. 
+Then by induction, the decompositions are the same up to ordering and equivalence.
+\end{proof}
+\end{proposition}
+
+\noindent The direct sum construction in Definition~\ref{ds2} may be extended to tensor products.
+
+\begin{definition}(Tensor Product)
+For representations $\rho:G\to GL(V)$ and $\pi:G\to GL(W)$, the \emph{tensor product} (or just \emph{product}) of representations is the representation $\rho\otimes\pi:G\to V\otimes W$ where $(\rho\otimes\pi)(v\otimes w)\equiv\rho(v)\otimes\pi(w)$ where the tensor product of vector spaces is used in the sense of Remark~\ref{abstract}.
+\end{definition}
+
+\begin{remark}\label{tensred}
+The direct sum of irreducible representations is obviously not irreducible; however, it can be \emph{reduced} to a sum of irreducible representations in an obvious way. A tensor product of irreducible representations is not necessarily irreducible, and its decomposition into a sum of irreducible representations, if there exists one, is not always obvious.
+\end{remark}
+
+\subsection{Duality}
+
+Given a representation $\rho:G\to GL(V)$, it may be tempting to write down a representation $\rho^*:G\to GL(V^*)$ where $\rho^*(g)\equiv\rho(g)^*$ with the star as in Definition~\ref{examp1}. However, it can be checked that this is not a representation (it's actually an \emph{anti-representation}).
+
+\begin{definition}(Dual/Contragredient Representation)
+Given a representation $\rho:G\to GL(V)$, the \emph{dual} representation (or \emph{contragredient} representation), is the representation
+\begin{align*}
+\rho^*:G&\to GL(V^*)\\
+g&\mapsto\rho(g^{-1})^*
+\end{align*}
+Note that $\rho(g^{-1})=\rho(g)^{-1}$.
+\end{definition}
+
+To remain consistent with physics contexts, we will fix $\phi$ to be the readers choice of a nondegenerate Hermitian form or inner product as in Section~\ref{ses}.
+
+\begin{definition}(Hermitian Conjugate)
+It can be checked that the transpose of a linear map with respect to $\phi$ is the element-wise complex conjugate of the ordinary transpose. We call this the \emph{Hermitian conjugate} of $A$ and denote it $A^\dagger$. It is then clear that $\phi(x,Ay)=\phi(A^\dagger x,y)$ using Exercise~\ref{transex} and $A^*\big(\phi(x,\pmb{\cdot})\big)=\phi(A^\dagger x,\pmb{\cdot})$. Note we still have $(AB)^\dagger=B^\dagger A^\dagger$.
+\end{definition}
+
+\begin{remark}
+Just like with metrics in Remark~\ref{mettens}, $\phi$ induces a bijection between $V$ and $V^*$ in the finite-dimensional case $v\leftrightarrow\phi(v,\pmb{\cdot})$. We may denote $\phi(v,\pmb{\cdot})\equiv v^\dagger$. This bijection allows the of raising and lowering indices with respect to $\phi$ analogous to Definition~\ref{raise}. Namely, $(v^a)^\dagger\equiv v_a$.\\
+\indent Note that in this context, physicists often denote a vector $v$ as a so-called \emph{ket} $\lvert v\rangle$ and $v^\dagger$ as a so-called \emph{bra} $\langle v\rvert$. The inner product is denoted $\phi(v,w)\equiv \langle v\mid w\rangle$ creating a so-called \emph{bra-ket} (bracket).
+\end{remark}
+
+\begin{proposition}
+For a representation $\rho:G\to GL(V)$, we have $\rho^*(g)(v^\dagger)$ is given by $\rho(g^{-1})^a_{\phantom{a}b}v_a$.
+\begin{proof}
+Choose a basis $\mathbf{b}$ of $V$ with dual $\pmb{\omega}$.
+\begin{align*}
+\rho^*(g)(v^\dagger)&=\rho(g^{-1})^*\phi(v,\pmb{\cdot})=\phi(\rho(g^{-1})^\dagger v,\pmb{\cdot})=\phi(\rho(g^{-1})^\dagger v,\mathbf{b}_b)\pmb{\omega}^b=\phi(v,\rho(g^{-1})^a_{\phantom{a}b}\mathbf{b}_a)\pmb{\omega}^b\\
+&=\rho(g^{-1})^a_{\phantom{a}b}\phi(v,\mathbf{b}_a)\pmb{\omega}^b=\rho(g^{-1})^a_{\phantom{a}b}v_a
+\end{align*}
+\end{proof}
+\end{proposition}
+
+\subsection{Reducing Tensor Products}
+
+%\begin{proposition}\label{red}
+%For representations $\rho:G\to GL(V)$ and $\pi:G\to GL(W)$ and $A:V\to W$ a nonzero equivariant map between $\rho$ and $\pi$, if $\dim W<\dim V$, then $\rho$ is reducible.\footnote{Actually, every reducible representation has such an $A$. Indeed, if $W\subset V$ is an $\rho$-invariant subspace, we have the canonical map $A:V\to V/W$ where $V/W$ is the space such that $V/W\oplus W$ is linearly bijective with $V$.}
+%\begin{proof}
+%Since $\dim W<\dim V$, by dimension counting (rank-nullity theorem), we have $\ker A \neq \{0\}$. For $v\in\ker A$, by equivariance, we have
+%\[
+%A\rho(g)v=\pi(g)Av=0
+%\]
+%Thus, $\ker A$ is a $\rho$-invariant subspace, so $\rho$ is reducible.
+%\end{proof}
+%\end{proposition}
+
+%Proposition~\ref{red} suggests an important method of proving reducibility by means of invariant tensors.
+For a representation $\rho:G\to GL(V)$, we abuse notation by letting $\rho$ also denote the representation $\rho\otimes\cdots\otimes\rho\otimes\rho^*\otimes\cdots\otimes\rho^*$ on $V\otimes\cdots\otimes V\otimes V^*\otimes\cdots\otimes V^*$\footnote{The tensor product is shown with all dual arguments to the right for notational simplicity, but this is not required.}.
+This is to say that the indices of a tensor in $V\otimes\cdots\otimes V\otimes V^*\otimes\cdots\otimes V^*$ transform independently with $\rho$ if it is upper or $\rho^*$ if it is lower.
+%\\\indent A tensor $T^{\alpha_1\dots\alpha_l}_{a_1\dots a_k}$ may map another tensor $Q^{\beta_1\dots\beta_p}_{b_1\dots b_q}$ to a lower dimensional space by contraction.
+
+\begin{definition}[Invariant Tensor]
+    An tensor $T=v_1\otimes\cdots\otimes v_l\otimes \omega_{1}\otimes\cdots\otimes \omega_k$ is \emph{invariant} under a representation $\rho$ if 
+    $\rho(T)=(\rho\otimes\cdots\otimes\rho\otimes\rho^*\otimes\cdots\otimes\rho^*)(v_1\otimes\cdots\otimes v_l\otimes \omega_{1}\otimes\cdots\otimes \omega_k)=T$ 
+\end{definition}
+
+\begin{proposition}
+if $T$ is a $\rho$-invariant tensor, then the action of contraction with $Q$ is $\rho$-equivariant.
+\begin{proof}
+    Illustrated with two indices,
+    \[
+    T^b_{\ a}(g\cdot Q^a_{\ b})=T^b_{\ a}((R^{-1})^a_{\ a'}Q^{a'}_{\ b'}R^{b'}_{\ b})=(g^{-1}\cdot T^b_{\, a})Q^a_{\ b}=T^b_{\ a}Q^a_{\ b}
+    \]
+\end{proof}
+\begin{comment}
+\begin{proof}
+Let $\rho(g)\equiv R$. We have
+\begin{align*}
+T^{\alpha_1\dots \alpha_l}_{a_1\dots a_k}(g\cdot Q^{\beta_1\dots a_i\dots a_j\dots\beta_p}_{b_1\dots \alpha_x\dots \alpha_y\dots b_q})=T^{\alpha_1\dots \alpha_l}_{a_1\dots a_k}(R^{\beta_1}_{\phantom{b}\beta'_1}\cdots R^{\beta_p}_{\phantom{b}\beta'_p}Q^{\beta'_1\dots a'_i\dots a'_j\dots\beta'_p}_{b'_1\dots \alpha'_x\dots \alpha'_y\dots b'_q}(R^{-1})^{b'_1}_{\phantom{b}b_1}\cdots(R^{-1})^{b'_q}_{\phantom{b}b_q})
+\end{align*}
+Where the $R$'s run over the uncontracted and contracted indices.\\
+\indent From the other direction, we have
+\begin{align*}
+g\cdot (T^{\alpha_1\dots \alpha_l}_{a_1\dots a_k}Q^{\beta_1\dots a_i\dots a_j\dots\beta_p}_{b_1\dots \alpha_x\dots \alpha_y\dots b_q})=
+R^{\alpha_1}_{\phantom{b}\alpha'_1}\cdots R^{\beta_p}_{\phantom{b}\beta'_p}T^{\alpha'_1\dots \alpha'_l}_{a'_1\dots a'_k}Q^{\beta'_1\dots a_i\dots a_j\dots\beta'_p}_{b'_1\dots \alpha_x\dots \alpha_y\dots b'_q}
+(R^{-1})^{a'_1}_{\phantom{b}a_1}\cdots(R^{-1})^{b'_q}_{\phantom{b}b_q})
+\end{align*}
+Where the $R$'s run over just the uncontracted indices. The key point is that letting the $R$'s run over the contracted indices is equivalent to multiplying by $R^{-1}R=I$, and since $T$ is invariant by assumption, the result is shown. 
+\end{proof}
+\end{comment}
+\end{proposition}
+
+\begin{corollary}
+By Schur's lemma, for a vector space $V$ with representation $\rho:G\to GL(V)$, if contraction by an invariant tensor on a subspace $W\subset V\otimes\cdots\otimes V\otimes V^*\otimes\cdots\otimes V^*$ maps to a a space of lower dimension and is not equivalently zero, then $\rho\otimes\cdots\otimes\rho\otimes\rho^*\otimes\cdots\otimes\rho^*$ is reducible on $W$!\\
+\indent Since $\delta^i_{\phantom{i}j}$ is always invariant, this says that if $\rho\otimes\cdots\otimes\rho\otimes\rho^*\otimes\cdots\otimes\rho^*$ is irreducible on a subspace $W\subset V\otimes\cdots\otimes V\otimes V^*\otimes\cdots\otimes V^*$, then elements of $W$ are traceless in each pair of traceable indices.\\
+\indent Note also that the Levi-Civita tensor (Remark~\ref{levi}) is invariant when $\det\rho(g)=1$ for all $g\in G$.
+\end{corollary}
+
+\subsection{Schur-Weyl Duality}
+\subsubsection{Physical Background}
+We will now build on the remark of Section~\ref{physics}.\\
+\indent In physics, relativity is the study of how quantities change with the observer's frame of reference. Slightly more concretely, if I have a set $S$ representing the points in spacetime equipped with some metric, and 
+I apply an isometry $\phi:S\to S$, how does an quantity observed in $\phi(S)$ depend on what's observed in $S$. This is to say that quantities of interest live in a \emph{representation} of the group of relevant isometries of $S$.\\
+\newline
+The quantum-mechanical spin of a particle transforms nicely when you rotate the particle (or, equivalently, your measurement device). This is to say it lives in a \emph{representation} of rotations. It turns out that the final orientation of a rotated particle only determines its transformed spin up to a sign, but the path of rotations to reach that orientation also matter. This signage is mathematically encoded by letting spin live in a representation of $SU(2)$\footnote{$SU(2)$ is the so-called \emph{universal cover} of the physical rotation group $SO(3)$}.\\
+\newline
+Using the fact that representations of $SU(2)$ are exactly representations of $\mathfrak{su}(2)$, the quantum-mechanical \emph{spin} operators correspond to elements of the Lie algebra $\mathfrak{su}(2)$. We may pick the canonical ones $\{S_x, S_y, S_z\}$ with bracket given by
+\begin{gather}
+    [S_i,S_j]=i\epsilon^{ijk}S_k
+\end{gather}
+corresponding to spin in the $x$, $y$, and $z$ directions.\\
+\indent So far, we've taken a representation of $SU(2)$ and interpreted it as a representation of $\mathfrak{su}(2)$. We will now go one step further and use the fact that \emph{group} representations of $SU(2)$ are the same as \emph{Lie algebra} representations of $\mathfrak{su}(2)$ which are the same as \emph{algebra} representations of the \emph{universal enveloping algebra} $\mathcal{U}(\mathfrak{su}(2))$.\\
+\indent If we view $L_i$ as an operator in a representation of $\mathfrak{su}(2)$, then the operator
+\begin{gather}
+    S^2:=S_x^2+S_y^2+S_z^2
+\end{gather}
+corresponds to the squared total spin operator. This corresponds to the element
+\begin{gather}
+    S_x\otimes S_x+S_y\otimes S_y+S_z\otimes S_z\in\mathcal{U}(\mathfrak{su}(2))
+\end{gather}
+It can be checked that this is actually a \emph{Casimir} element of $\mathcal{U}(\mathfrak{su}(2))$\footnote{the only one, in fact} which means it commutes with all of $\mathcal{U}(\mathfrak{su}(2))$. This is to say that total spin momentum ONLY CARES ABOUT WHICH IRREDUCIBLE SPIN REPRESENTATION A SYSTEM LIVES IN. Further, since the image of the Casimir operator in an irreducible representation commutes with the rest of the representation, by Schur's lemma, it \emph{must} be a scalar multiple of the identity $L^2=\lambda I$. This means on irreducible representations, we may define the \emph{spin operator}
+\begin{gather}
+    S:=\sqrt{S^2}=\sqrt{(\lambda I)^2}=\sqrt{\lambda}I
+\end{gather}
+
+\subsubsection{Addition of Spin}
+
+For $i\in\{1,2\}$, let $\rho_i:SU(2)\curvearrowright V_i$ be irreducible representations of $SU(2)$. That is, the vector space 
+$V_i$ corresponds to the spin space of particle $i$. Combining particles $i=1$ and $i=2$ into one system mathematically corresponds to the tensor product, that is the paticles' joint spin space is $V_1\otimes V_2$ which $SU(2)$ acts on by the tensor product representation $\rho_1\otimes \rho_2$.\\
+\indent The spin of the combined system is given by the sum of each particle's spin separately, that is 
+\begin{gather}
+    S_\text{tot}:=S\otimes1+1\otimes S\curvearrowright V_1\otimes V_2
+\end{gather}
+For this operator to make sense, we must evaluate on irreducible representations where we can talk about the spin operator and not the squared spin operator. The problem of adding quantum-mechanical spin precisely means findingthe irreducible components of the $\rho_1\otimes \rho_2$ operator. The answer to this problem is precisely given by Schur-Weyl duality.
+
+\subsubsection{Schur-Weyl Duality}
+
+Schur-Weyl duality is an application of the double commutator theorem.
+
+\begin{theorem}[Double Centralizer]\label{double}
+    Let $V$ be a vector space and $A\subset\operatorname{End}(V)$ a semisimple subalgebra. Then
+    \begin{itemize}
+    \item We have
+    \begin{equation}
+        V=\bigoplus_i U_i\otimes \operatorname{Hom}_{A}(U_i,V)
+    \end{equation}
+    where $U_i$ are irreducible representations of $A$ and $\operatorname{Hom}_{A}(U_i,V)$ are maps from $U_i$ to $V$ that commute with the action of $\operatorname{End}(V)$.
+    \item It's also true that $\operatorname{Hom}_{A}(U_i,V)$ are irreducible representations of $\operatorname{End}_{A}(V)$ which acts by post compositiion
+    \end{itemize}
+    \begin{proof}\ \\
+        \begin{itemize}
+        \item Because $V$ is semisimple, $V$ splits as 
+        \begin{gather}
+            V=\bigoplus U_i^{\oplus n_i}
+        \end{gather}
+        where $U_i$ is an irreducible representation of $A$ and $n_i$ is its multiplicity. Schur's lemma gives that 
+        \begin{gather}
+            n_i=\dim\operatorname{Hom}_{A}(U_i,V)
+        \end{gather}
+        because an element of the right-hand-side can only map $U_i$ identically to one of the $U_i$ summands in $V$. Thus we can write
+        \begin{equation}
+            V=\bigoplus U_i\otimes \operatorname{Hom}_{A}(U_i,V)
+        \end{equation}
+        \item To show that $\operatorname{Hom}_{A}(U_i,V)$ is an irreducible representation of $\operatorname{End}_{A}(V)$, we show $\forall f_1,f_2\in V$, $\exists T\in\operatorname{End}_{A}(V)$ such that $Tf_1=f_2$. Since $U_i$ is irreducible, $f_j$ is defined by its action on any one element $u\in U$. We then know that $A\cdot f_1(u)\subset V$ is an irreducible representation of $A$, so we can decomposed
+        \begin{gather}
+            V=Af_1(u)\oplus W
+        \end{gather}
+        by Maschke's theorem because $A$ is semisimple and where $W$ is the orthogonal complement. We then can define $T\in\operatorname{End}_A(V)$ on each summand by
+        \begin{gather}
+            T(af_1(u)):=af_2(u)\\
+            T(w):=w
+        \end{gather}
+        This is linear and, by construction, $A$-equivariant, so indeed $T\in\operatorname{End}_A(V)$. This shows that  $\operatorname{Hom}_{A}(U_i,V)$ is an irreducible representation of $\operatorname{End}_A(V)$.
+        \end{itemize}
+    \end{proof}
+\end{theorem}
+
+Consider the standard representation of $GL(V)$ on $V$. Then $V^{\otimes n}$ is naturally acted on by $GL(V)$ and $S_n$ with left and right actions given by 
+\begin{gather}
+    g\cdot(v_1\otimes\cdots\otimes v_n):=g(v_1)\otimes\cdots\otimes g(v_n)\\
+    (v_1\otimes\cdots\otimes v_n)\cdot\sigma=v_{\sigma(1)}\otimes\cdots\otimes v_{\sigma(n)}
+\end{gather}
+
+Let $V_\lambda$ be the irreducible representations of $S_n$ called the \emph{Specht modules} where $\lambda$ indexes partitions of $n$. To apply Theorem~\ref{double}, let $A\subset\operatorname{End}(V^{\otimes n})$ be the action of $S_n$ on $V^{\otimes n}$. Then we have
+\begin{gather}
+    V^{\otimes n}=\bigoplus_\lambda V_\lambda\otimes\operatorname{Hom}_{S_n}(V_\lambda,V^{\otimes n})
+\end{gather}
+
+\begin{lemma}\label{mylemma}
+    Denote the polynomials
+    \begin{gather}
+        e_m:=(-1)^m\sum_{j_1<\cdots<j_m}x_{j_1}\cdots x_{j_m}\\
+        p_m=x_1^m+\cdots+x_n^m
+    \end{gather}
+    Then 
+    \begin{gather}
+        e_n=-\frac1k\sum\limits_{i=0}^{n-1}e_ip_{n-i}
+    \end{gather}
+    \begin{proof}
+        Suppose $f(z)=e_0z^n+e_1z^{n-1}+\cdots+e_n=e_0\prod_i^n(z-x_i)$ for roots $x_1,\dots,x_n\in\mathbb{C}$. Then 
+        \begin{gather}
+            f(x_j)=\sum\limits_{i=0}^{n-1}e_{n-i}x^i_j=0
+        \end{gather}
+        summed together, we get
+        \begin{gather}
+            \sum\limits_{0}^{n-1}f(x_j)=\sum_{i=1}^{n}\sum_{i=0}^{n-1}e_{n-i}x^i_j=ke_n+\sum\limits_{i=0}^{n-1}e_ip_{n-i}=0
+        \end{gather}
+    \end{proof}
+\end{lemma}
+
+\begin{proposition}\label{myprop}
+    As endomorphisms on $V^{\otimes n}$, we have $\operatorname{End}_{S_n}(V^{\otimes n})\cong \mathcal{U}({\mathfrak{gl}}(V))$
+    \begin{proof}
+        Let $\mathfrak{g}$ be the Lie algebra of Lie group $G$. Then 
+        we have the commutative diagram of Lie group/algebra homomorphisms
+        \[
+        \begin{tikzcd}
+        \mathfrak{g} \arrow[r, "d\rho"] \arrow[d, "\exp"'] 
+        & \operatorname{End}(V) \arrow[d, "\exp"] \\
+        G \arrow[r, "\rho"] 
+        & \operatorname{GL}(V)
+        \end{tikzcd}
+        \]
+        So we have $e^{d\rho(tX)}=\rho(e^{tX})\stackrel{\frac{d}{dt}|_{t=0}}{\implies} d\rho(X)=\frac{d}{dt}\rho(e^{tX})$ the exponential map is defined as the time $1$ map for the left-invariant flow generated by $X\in\mathfrak{g}=T_1G$, so 
+        \begin{gather}
+            d\rho(X)\cdot v_1\otimes\cdots\otimes v_n=(1+X)v_1\otimes\cdots\otimes (1+X)v_n=\sum_i v_1\otimes \cdots\otimes Xv_i \otimes \cdots\otimes v_n\\
+            \implies d\rho(X)=X\otimes 1\otimes \cdots\otimes 1+1\otimes X\otimes 1\otimes \cdots\otimes 1+\cdots+1\otimes\cdots\otimes 1\otimes X
+        \end{gather}
+        Thus $\mathfrak{gl}(V)\subset\mathcal{U}({\mathfrak{gl}}(V))\subset\operatorname{End}_{S_n}(V^{\otimes n})\subset\operatorname{End}(V^{\otimes n})$\\
+        \indent For the other inclusion, we apply Lemma~\ref{mylemma} with 
+        \begin{gather}
+            x_i:=1\otimes\cdots\otimes1\otimes \overbrace{X}^{i\text{'th slot}}\otimes 1\otimes\cdots\otimes 1
+        \end{gather}
+        each $e_n$ can be built up recursively in terms of $p_m$ by applying Lemma~\ref{mylemma}, thus $X\otimes\cdots\otimes X\in\operatorname{End}(V^{\otimes n})$ is expressible as a polynomial $P$
+        \begin{gather}
+            X\otimes\cdots\otimes X=P(d\rho(X),d\rho(X^2),\dots,d\rho(X^n))
+        \end{gather}
+        endomorphisms of the form $X\otimes\cdots\otimes X$ \emph{generate} $\operatorname{End}_{S_n}(V^{\otimes n})$, so we're done.
+    \end{proof}
+\end{proposition}
+
+Finally, Theorem~\ref{double} and Proposition~\ref{myprop} give that 
+\begin{gather}
+    V^{\otimes n}=\bigoplus_\lambda V_\lambda\otimes W_\lambda
+\end{gather}
+where $W_\lambda$ is an irreducible representation of $GL(V)$.\\
+\newline
+The case relevant to addition of spin is when $n=2$. In thise case, we have 
+\begin{gather}
+    V\otimes V=V_{(1,1)}\otimes W_{(1,1)}\ \oplus\  V_{(2,0)}\otimes W_{(2,0)}
+\end{gather}
+Now we must calculate the Specht modules. Let $S_2=\{1,\tau\}$.
+\begin{itemize}
+    \item $\lambda=(1,1)$ is given by the Young tableau
+    \[
+    \ydiagram{1,1}
+    \]
+    Then $a_\lambda=1+\tau$ and $b_\lambda=1$, so $c_\lambda=1+\tau$. Then $V_{(1,1)}=\mathbb{C}[1+\tau]$ where action by $S_2$ is the identity. Then for $f\in W_{(1,1)}=\operatorname{Hom}_{S_2}(V_{(1,1)},V\otimes V)$, $f$ is defined by $f(1+\tau):=\sum_i v_i\otimes v_i$ for some $v_i\in V$. That is, 
+    \begin{equation}
+        \operatorname{Hom}_{S_2}(V_{(1,1)},V\otimes V)\cong S^2V
+    \end{equation}
+    where $S^2V$ are symmetric tensor 2-powers of $V$.
+    \item $\lambda=(2,0)$ is given by the Young tableau
+    \[
+    \ydiagram{2}
+    \]
+    Then $V_{(2,0)}=\mathbb{C}[1-\tau]$ so action by $S_2$ is multiplication by $-1$. Then for $f\in W_{(2,0)}=\operatorname{Hom}_{S_2}(V_{(2,0)},V\otimes V)$, $f$ must send $1-\tau$ to an anti-symmetric tensor power of $V$. That is,
+    \begin{equation}
+        \operatorname{Hom}_{S_2}(V_{(1,1)},V\otimes V)\cong \Lambda^2V
+    \end{equation}
+    where $\Lambda^2V$ are anti-symmetric tensor 2-powers of $V$.
+\end{itemize}
+
+Thus in the 2d case, $V\otimes V\cong S^2V\oplus \Lambda^2 V$ as representations of $GL(V)$.\\
+\newline
+To bring things back to addition of spin, the combined state of two spin-$\frac12$ particles is given by $\mathbb{C}^2\otimes\mathbb{C}^2$. Where $g\in SU(2)$ acts by $g\cdot v\otimes v=g(v)\otimes g(v)$. Since $SU(2)\subset GL(2)$, an irreducible representation of $GL(2)$ is certainly an irreducible representation of $SU(2)$. We know then that $\dim S^2(\mathbb{C}^2)=3$ and $\dim \Lambda^2(\mathbb{C}^2)=1$, and irreducible representations of $SU(2)$ are completely classified by their dimension.\\
+\indent Since spin-$j$ corresponds to the $(2j+1)$-dimensional representation of $SU(2)$, we then know that a combined system of two spin-$\frac12$ particles will have a superposition of spin-0 or spin-1.\\
+\newline
+Let $v_i$ be canonical basis vectors of $\mathbb{C}^2$, and note that $S_\text{tot}\equiv d\rho(S)$ where $d\rho$ is extended to a map out of $\mathcal{U}(\mathfrak{su}(2))$. We can check that $\Lambda^2(\mathbb{C}^2)$ is the spin-0 representation by calculating $d\rho(S^2)\cdot (v_1\otimes v_2-v_1\otimes v_1)=S^2 v_1\otimes v_2+ v_1\otimes S^2 v_2- S^2 v_1\otimes v_2 - v_1\otimes S^2 v_2=0$.\\
+\newline
+It's natural to ask what the equality of Schur-Weyl duality is. In the case of spin addition, the bijection $V\otimes V\cong S^2V\oplus \Lambda^2V$ is given by \emph{Clebsch-Gordan coefficients}. These numbers $c_{ij}^k$ may be defined by
+\begin{gather}
+    v_i\otimes v_j= c_{ij}^k w_k
+\end{gather}
+Where $w_k$ are elements of $S^2V$ or $\Lambda^2V$
+
+\section{Appendices}
+
+\subsection{The Symmetric Group}\label{app}
+\begin{definition}(Symmetric Group)
+The permutations of $n$ objects form a \hyperref[groupdef]{group} called the \emph{symmetric group} denoted $S_n$ of order $n!$ with operation being composition. The elements of this group $\sigma\in S_n$ can be thought of as tuples $\sigma=\{\sigma_1,\sigma_2,\dots,\sigma_n\}$ (also denoted $\sigma_j=\sigma(j)$) with $1\leq\sigma_i\leq n$ and $i=j\iff\sigma_i=\sigma_j$.
+\end{definition}
+For example, if I have $\{\text{apple},\text{orange},\text{banana}\}$, and I permute it by $\sigma=\{2,1,3\}$, I get\\
+$\{\text{orange},\text{apple},\text{banana}\}$. If I permute it again by $\rho=\{3,1,2\}$, I get $\{\text{banana},\text{orange},\text{apple}\}$. This is to say that the \emph{composition} (product) of the two permutations is $\rho\cdot\sigma=\{3,2,1\}$.\\
+\indent Note  that this operation is NOT COMMUTATIVE. That is $\rho\cdot\sigma\neq\sigma\cdot\rho$.
+\begin{definition}(Transposition)
+An element of $S_n$ that switches two elements is called a \emph{transposition}. The element that switches the $i$'th and $j$'th positions is denoted $\tau_{ij}$.
+\end{definition}
+
+\begin{definition}(Sign)
+I will state without proof that any element $\sigma\in S_n$ can be decomposed into a product of transpositions which is certainly not unique, but the possible decompositions of a single element will all have either an even or odd number of transpositions. We denote this evenness or oddness by $\text{sgn}(\sigma)$ where $\text{sgn}(\sigma)=+1$ for an even number of transpositions ($\sigma$ is \emph{even}) or $\text{sgn}(\sigma)=-1$ for an odd number of transpositions ($\sigma$ is \emph{odd}).
+\end{definition}
+
+\noindent I will also state without proof that
+\begin{enumerate}
+    \item $\text{sgn}(\sigma\cdot\rho)=\text{sgn}(\sigma)\text{sgn}(\rho)$
+    \item $\text{sgn}(\sigma)=\text{sgn}(\sigma^{-1})$
+\end{enumerate}
+
+\subsection{Sesquilinear Forms to Inner Products}\label{ses}
+Let $V$ be a vector space over $\mathbb{C}$ (or a field contained in $\mathbb{C}$ e.g. $\mathbb{R}$). For $\alpha\in F$, let $\overline{\alpha}\in F$ denote complex conjugation.
+\begin{definition}(Sesquilinear Form)
+A \emph{sesquilinear form} is a map of vector spaces $\phi:V\times V\to F$ that is linear in the second argument and \emph{antilinear} in the first argument. That is 
+\[
+ \phi(a u + b v,\, c x + d y)
+= \overline{a}\,c\,\phi(u,x)
++ \overline{a}\,d\,\phi(u,y)
++ \overline{b}\,c\,\phi(v,x)
++ \overline{b}\,d\,\phi(v,y),
+\]
+for all \(u,v,x,y \in V\) and \(a,b,c,d \in F\).
+\end{definition}
+
+\begin{remark}\label{cc}(Complex Conjugate Vector Space)
+A sesquilinear form $\phi$ may also be viewed as a linear map $\phi:\overline{V}\times V\to F$ where $\overline{V}$ is the \emph{complex conjugate vector space} where scalar multiplication is formally written with the complex conjugate of vectors. That is for $v\in\overline{V}$ and $\alpha\in F$, $\alpha\cdot v\equiv\overline{\alpha}v$
+\end{remark}
+
+\begin{definition}(Hermitian Form)
+Given a sesquilinear form $\phi$ on vector space $V$, note that a new sesquilinear form $\overline{\phi}$ on $V$ may be defined as $\overline{\phi}(x,y)\equiv\overline{\phi(y,x)}$.\\
+\indent If $\overline{\phi}=\phi$, that is $\phi(x,y)=\overline{\phi(y,x)}$, then $\phi$ is called a \emph{Hermitian form}.
+\end{definition}
+
+\begin{definition}(Inner Product)
+The conjugate-symmetric property of a Hermitian form enforces that $\phi(v,v)\in\mathbb{R}$. In principle, we can add a nondegenerate condition to a Hermitian form to mimic the definition of a metric. An \emph{inner product} $\phi$ is a Hermitian form that takes the stronger \emph{positive definite} condition, $\phi(v,v)>0$ for all nonzero $v\in V$ with $\phi(0,0)=0$ given by linearity. This induces a so-called \emph{norm}. An inner product is typically written $\langle\pmb{\cdot},\pmb{\cdot}\rangle$.
+\end{definition}
+
+\begin{thebibliography}{2}
+    
+\bibitem{1}
+\url{https://math.uchicago.edu/~may/REU2016/REUPapers/Stevens.pdf}
+
+\bibitem{2}
+\url{https://web.stanford.edu/~marykw/classes/CS250_W19/Netwons_Identities.pdf}
+
+\end{thebibliography}
+
+\begin{comment}
+    \subsection{Schur-Weyl Duality}
+Our goal now is to prove the Schur-Weyl Duality theorem. I will skip the background.\\
+\newline
+Let $A$ be a semisimple subalgebra of $\operatorname{End}E$ for finite 
+dimensional $E$. Denote $B=\operatorname{End}_A(E)$.
+
+\begin{definition}
+For two representations $V,W$ of an object $A$, $\End_A(V,W)=\{f\in\End(V,W)\,:\,f(a\cdot v)=a\cdot f(v),\,a\in A\}$ 
+is a vector space.
+\end{definition}
+
+\begin{lemma}
+    Semisimplicity of $A$ allows a natural decomposition 
+    $E=\bigoplus\limits_{\text{irreps of $A$}} V_i\otimes \operatorname{End}_A(V_i,E)$
+    \begin{proof}
+        The isomorphism is
+        \begin{align*}
+            \bigoplus V_i\otimes\End_A(V_i,E) &\to E\\
+            \bigoplus v_i\otimes f_i &\mapsto \sum f_i(v_i)
+        \end{align*}
+        This is $A$-equivariant. By the Krull-Schmidt theorem, 
+        $E=\bigoplus V_i^{m_i}$ where $m_i$ is some number and $\{V_i\}$ are 
+        the irreducible representations of $A$. By Schur's lemma, 
+        $\dim(\End_A(V_i,E))=m_i$ because $V_i$ must map into isomorphically into 
+        $m_i$ distinct choices for its image in $E$, so the dimension of the right-hand-side is 
+        $\sum \dim V_i \times m_i$. Since both sides have the same dimension, Schur's lemma 
+        the mapping is an isomorphism.
+    \end{proof}
+\end{lemma}
+
+
+Schur-Weyl Duality is the first step in understanding 
+the representation theory of quantum mechanical angular momentum. 
+Let $V=(\mathbb{C}^n)^{\otimes k}$
+\begin{proposition}
+    $S_k\supset \sigma\cdot(v_1\otimes\cdots\otimes v_k)=v_{\sigma^{-1}(1)}\otimes\cdots\otimes v_{\sigma^{-1}(k)}$ is a representation on $V$. 
+    \begin{proof}
+        Let $w_1\otimes\cdots\otimes w_k=v_{\sigma^{-1}(1)}\otimes\cdots\otimes v_{\sigma^{-1}(k)}$
+        \begin{align*}
+        \gamma\cdot(\sigma\cdot(v_1\otimes\cdots\otimes v_k))=w_{\gamma^{-1}(1)}\otimes\cdots\otimes w_{\gamma^{-1}(k)}=v_{(\sigma^{-1}\gamma^{-1})(1)}\otimes\cdots=(\gamma\sigma)(v_1\otimes\cdots\otimes v_k)
+        \end{align*}
+    \end{proof}
+\end{proposition}
+\noindent $GL(n)$ acts on $V$ in the obvious way $g(v_1\otimes\cdots\otimes v_k)=(gv_1)\otimes\cdots\otimes(gv_k)$
+
+
+\section{Conclusion}
+These notes aimed to give a rigorous and hopefully intuitive introduction to tensors and multilinear algebra.\\
+\indent There is still far more to be said about this subject. Some topics I would like to include one day are immanants, permanents, Gamas's theorem, symplectic vector spaces, Cramer's rule, inner products, and norms.
+
+\section{Appendices}
+
+\subsection{Representation of Algebras}
+\begin{definition}[Ring]
+    An \emph{ring} is an abelian group equipped with a second ``multiplication'' 
+    operation $a,b\mapsto ab$ that is compatible with the abelian group operation ($a,b\mapsto a+b$) that is 
+    $a(b+c)=ab+bc$ and $(a+b)c=ac+bc$.
+\end{definition}
+
+\begin{definition}[Algebra]
+    An $k$-\emph{algebra} is a $k$-vector space $A$ equipped with a ring structure such that for 
+    $\alpha\in k$ and $a,b\in A$, $\alpha(ab)=(\alpha a)b=a(\alpha b)$.
+\end{definition}
+
+\begin{remark}
+    The above compatibility conditions are standard in that 
+    it is not enough to impose multiple structures on a set, 
+    but the structures must \emph{know} about each other to 
+    get interesting behavior.
+\end{remark}
+
+\begin{definition}[Homomorphism]
+    For rings $A,B$, $\phi:A\to B$ is a homomorphism if 
+    $\phi(a+b)=\phi(a)+\phi(b)$ and $\phi(ab)=\phi(a)\phi(b)$. 
+    If $A$ and $B$ are $k$-algebras, $\phi$ is an algebra homomorphism if 
+    $\phi(\alpha a)=\alpha\phi(a)$ for $\alpha\in k,a\in A$.
+\end{definition}
+
+Definitions like tensor products and direct sums of rings/algebras and sub-rings/algebras are left to the reader.
+
+\begin{definition}
+    Similar to a \hyperref[refdef]{group representation}, a representaiton 
+    of an algebra $A$ on a vector space $V$ is an algebra homomorphism $A\to \operatorname{End}(V)$ 
+\end{definition}
+
+\begin{definition}
+    $\operatorname{Rad}(A)$ is the subset of $A$ that acts by zero on all its irreducible representations.
+\end{definition}
+
+\begin{definition}[Semisimple]
+    An algebra is \emph{semisimple} if $\operatorname{Rad}(A)$. 
+    Equivalently, every representation of $A$ is completely reducible 
+    (Prop 3.5.8 in \cite{etingof})
+\end{definition}
+\end{comment}
+
+\end{document}
