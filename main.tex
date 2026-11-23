@@ -37,14 +37,15 @@
 
 \maketitle
 
-\textbf{DISCLAIMER: THESE NOTES ARE VERY MUCH A WORK IN PROGRESS AND PROBABLY HAVE A LOT OF MISTAKES!!}
-
 \tableofcontents
+
+\subsubsection{Disclaimer and AI Use}
+These are personal notes that probably have a lot of mistakes. I used a mix of Claude, ChatGPT, and Gemini to generate routine definitions and check proofs.
 
 \section{Introduction}
 
-These notes aim to give a self-contained, rigorous introduction to tensors for a physics audience. Tensors are one of the most elusive concepts for physics students, and I struggled to understand them for a long time. I felt that physics definitions were too unrigorous, and math definitions were unrelated to what I needed for my physics classes.\\
-\indent I believe one of the hurdles of understanding tensors are the three, at first seemingly unrelated, main definitions: a multilinear map, a multi-dimensional array, and an element of an abstract ``tensor product" of vector spaces. These notes hope to unite at least the first two of these definitions emphasizing basis-independence, give a brief introduction to the third in Remark~\ref{abstract}, and provide context with metrics, exterior algebra, and representation theory.
+These notes aim to give a self-contained, rigorous introduction to tensors. I struggled to understand tensors for a long time. I felt that physics definitions were too unrigorous, and math definitions were unrelated to what I needed for my physics classes.\\
+\indent I believe one of the hurdles of understanding tensors are the three, at first seemingly unrelated, main definitions: a multilinear map, a multi-dimensional array, and an element of an abstract ``tensor product" of vector spaces. These notes hope to unite at least the first two of these definitions emphasizing basis-independence, give a brief introduction to the third in Remark~\ref{abstract}, and provide context with metrics and exterior algebra.
 
 \section{Preliminaries}
 
@@ -1237,6 +1238,8 @@ Proposition~\ref{cross} recovers the familiar definition of the cross product $u
 Check that $\star (u\times v)=u\wedge v$.
 \end{exercise}
 
+\begin{comment}
+
 \section{Representation Theory}
 \begin{definition}(Group)\label{groupdef}
 A \emph{group} is a set $G$ together with a binary operation
@@ -1483,6 +1486,8 @@ R^{\alpha_1}_{\phantom{b}\alpha'_1}\cdots R^{\beta_p}_{\phantom{b}\beta'_p}T^{\a
 Where the $R$'s run over just the uncontracted indices. The key point is that letting the $R$'s run over the contracted indices is equivalent to multiplying by $R^{-1}R=I$, and since $T$ is invariant by assumption, the result is shown. 
 \end{proof}
 \end{comment}
+
+\begin{comment}
 \end{proposition}
 
 \begin{corollary}
@@ -1679,6 +1684,9 @@ It's natural to ask what the equality of Schur-Weyl duality is. In the case of s
 \end{gather}
 Where $w_k$ are elements of $S^2V$ or $\Lambda^2V$
 
+\end{comment}
+
+
 \section{Appendices}
 
 \subsection{The Symmetric Group}\label{app}
@@ -1834,6 +1842,7 @@ Definitions like tensor products and direct sums of rings/algebras and sub-rings
     Equivalently, every representation of $A$ is completely reducible 
     (Prop 3.5.8 in \cite{etingof})
 \end{definition}
+
 \end{comment}
 
 \end{document}

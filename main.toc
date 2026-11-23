@@ -1,7 +1,8 @@
+\contentsline {subsubsection}{\numberline {0.0.1}Disclaimer and AI Use}{1}{subsubsection.0.0.1}%
 \contentsline {section}{\numberline {1}Introduction}{2}{section.1}%
 \contentsline {section}{\numberline {2}Preliminaries}{2}{section.2}%
-\contentsline {section}{\numberline {3}Mathematics of Tensors}{4}{section.3}%
-\contentsline {section}{\numberline {4}Multi-dimensional Arrays}{9}{section.4}%
+\contentsline {section}{\numberline {3}Mathematics of Tensors}{3}{section.3}%
+\contentsline {section}{\numberline {4}Multi-dimensional Arrays}{8}{section.4}%
 \contentsline {subsection}{\numberline {4.1}Index Ordering and Tensor Products}{9}{subsection.4.1}%
 \contentsline {subsection}{\numberline {4.2}Einstein Summation Notation}{10}{subsection.4.2}%
 \contentsline {section}{\numberline {5}Transformations}{12}{section.5}%
@@ -14,16 +15,6 @@
 \contentsline {subsection}{\numberline {7.5}Metrics Again}{22}{subsection.7.5}%
 \contentsline {subsection}{\numberline {7.6}The Hodge Star}{23}{subsection.7.6}%
 \contentsline {subsection}{\numberline {7.7}The Cross Product}{24}{subsection.7.7}%
-\contentsline {section}{\numberline {8}Representation Theory}{26}{section.8}%
-\contentsline {subsection}{\numberline {8.1}A Physics Example}{26}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Equivalence and Irreducibility}{27}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Sums and Products}{28}{subsection.8.3}%
-\contentsline {subsection}{\numberline {8.4}Duality}{29}{subsection.8.4}%
-\contentsline {subsection}{\numberline {8.5}Reducing Tensor Products}{30}{subsection.8.5}%
-\contentsline {subsection}{\numberline {8.6}Schur-Weyl Duality}{30}{subsection.8.6}%
-\contentsline {subsubsection}{\numberline {8.6.1}Physical Background}{30}{subsubsection.8.6.1}%
-\contentsline {subsubsection}{\numberline {8.6.2}Addition of Spin}{31}{subsubsection.8.6.2}%
-\contentsline {subsubsection}{\numberline {8.6.3}Schur-Weyl Duality}{31}{subsubsection.8.6.3}%
-\contentsline {section}{\numberline {9}Appendices}{35}{section.9}%
-\contentsline {subsection}{\numberline {9.1}The Symmetric Group}{35}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Sesquilinear Forms to Inner Products}{35}{subsection.9.2}%
+\contentsline {section}{\numberline {8}Appendices}{26}{section.8}%
+\contentsline {subsection}{\numberline {8.1}The Symmetric Group}{26}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Sesquilinear Forms to Inner Products}{26}{subsection.8.2}%

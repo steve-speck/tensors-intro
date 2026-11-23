@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.8)  22 NOV 2026 23:41
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.8)  22 NOV 2026 23:51
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -812,18 +812,18 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 LaTeX Font Info:    Trying to load font information for U+msb on input line 39.
  (/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-) (./main.toc
-
-[1
-
-{/usr/local/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map}])
+) (./main.toc)
 \tf@toc=\write7
 \openout7 = `main.toc'.
 
 
 
+[1
+
+{/usr/local/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
+
 [2]
-Overfull \hbox (0.74254pt too wide) in paragraph at lines 98--101
+Overfull \hbox (0.74254pt too wide) in paragraph at lines 99--102
 [][]\OT1/cmr/bx/n/10.95 Definition 2.6. []\OT1/cmr/m/n/10.95 (Lin-ear In-de-pen-dence) Let $\OML/cmm/m/it/10.95 V$ \OT1/cmr/m/n/10.95 be a vec-tor space over a field $\OML/cmm/m/it/10.95 F$\OT1/cmr/m/n/10.95 , and let $\OMS/cmsy/m/n/10.95 f\OML/cmm/m/it/10.95 v[]; [] ; v[]\OMS/cmsy/m/n/10.95 g ^^Z
  []
 
@@ -834,14 +834,14 @@ Overfull \hbox (0.74254pt too wide) in paragraph at lines 98--101
 [4]
 
 [5]
-Overfull \hbox (50.75424pt too wide) detected at line 324
+Overfull \hbox (50.75424pt too wide) detected at line 325
 [][]
  []
 
 
 
 [6]
-Underfull \hbox (badness 10000) in paragraph at lines 377--383
+Underfull \hbox (badness 10000) in paragraph at lines 378--384
 
  []
 
@@ -850,19 +850,19 @@ Underfull \hbox (badness 10000) in paragraph at lines 377--383
 [7]
 
 [8]
-Underfull \hbox (badness 10000) in paragraph at lines 427--435
+Underfull \hbox (badness 10000) in paragraph at lines 428--436
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 427--435
+Underfull \hbox (badness 10000) in paragraph at lines 428--436
 
  []
 
 
 
 [9]
-Underfull \hbox (badness 10000) in paragraph at lines 452--457
+Underfull \hbox (badness 10000) in paragraph at lines 453--458
 
  []
 
@@ -871,7 +871,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 452--457
 [10]
 
 [11]
-Overfull \hbox (22.50075pt too wide) in paragraph at lines 571--572
+Overfull \hbox (22.50075pt too wide) in paragraph at lines 572--573
 \OT1/cmr/m/n/10.95 checked that this is ac-tu-ally a ba-sis). Then the cor-re-spond-ing dual ba-sis is $\OMS/cmsy/m/n/10.95 f\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 R[]\OT1/cmr/m/n/10.95 )[] [][]\OML/cmm/m/it/10.95 ; [] ; \OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 R[]\OT1/cmr/m/n/10.95 )[] [][]\OMS/cmsy/m/n/10.95 g ^^Q
  []
 
@@ -884,24 +884,24 @@ Overfull \hbox (22.50075pt too wide) in paragraph at lines 571--572
 [14]
 
 [15]
-Underfull \hbox (badness 10000) in paragraph at lines 819--820
+Underfull \hbox (badness 10000) in paragraph at lines 820--821
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 835--836
+Underfull \hbox (badness 10000) in paragraph at lines 836--837
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 842--847
+Underfull \hbox (badness 10000) in paragraph at lines 843--848
 
  []
 
 
 
 [16]
-Underfull \hbox (badness 10000) in paragraph at lines 850--853
+Underfull \hbox (badness 10000) in paragraph at lines 851--854
 
  []
 
@@ -910,7 +910,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 850--853
 [17]
 
 [18]
-Overfull \hbox (32.11516pt too wide) in paragraph at lines 979--981
+Overfull \hbox (32.11516pt too wide) in paragraph at lines 980--982
 \OT1/cmr/m/n/10.95 With a sim-i-lar ar-gu-ment to that in the proof of Propo-si-tion []7.8[], if $\OML/cmm/m/it/10.95 j[] \OT1/cmr/m/n/10.95 = \OML/cmm/m/it/10.95 j[]$ \OT1/cmr/m/n/10.95 for $\OML/cmm/m/it/10.95 k \OMS/cmsy/m/n/10.95 6\OT1/cmr/m/n/10.95 = \OML/cmm/m/it/10.95 l$ \OT1/cmr/m/n/10.95 in $[][] [](\OML/cmm/m/it/10.95 ^^[\OT1/cmr/m/n/10.95 )\OML/cmm/m/it/10.95 A[]v[] \OMS/cmsy/m/n/10.95 ^^B
  []
 
@@ -919,160 +919,101 @@ Overfull \hbox (32.11516pt too wide) in paragraph at lines 979--981
 [19]
 
 [20]
-Overfull \hbox (20.74223pt too wide) detected at line 1034
+Overfull \hbox (20.74223pt too wide) detected at line 1035
 []
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1047--1051
+Underfull \hbox (badness 10000) in paragraph at lines 1048--1052
 
  []
 
 
 
 [21]
-Overfull \hbox (24.16057pt too wide) in paragraph at lines 1094--1095
+Overfull \hbox (24.16057pt too wide) in paragraph at lines 1095--1096
 [][]\OT1/cmr/bx/n/10.95 Exercise 7.36. []\OT1/cmr/m/n/10.95 For any lin-ear map $\OML/cmm/m/it/10.95 A \OT1/cmr/m/n/10.95 : \OML/cmm/m/it/10.95 V \OMS/cmsy/m/n/10.95 ! \OML/cmm/m/it/10.95 V$\OT1/cmr/m/n/10.95 , show that $[][](\OML/cmm/m/it/10.95 Av[]; [] ; Av[]\OT1/cmr/m/n/10.95 ) = \OMS/cmsy/m/n/10.95 j [] \OML/cmm/m/it/10.95 A\OMS/cmsy/m/n/10.95 j[][]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 v[]; [] ; v[]\OT1/cmr/m/n/10.95 )$. 
  []
 
 
-Overfull \hbox (31.15611pt too wide) in paragraph at lines 1103--1104
+Overfull \hbox (31.15611pt too wide) in paragraph at lines 1104--1105
 [][]\OT1/cmr/bx/n/10.95 Exercise 7.38. []\OT1/cmr/m/n/10.95 Show that low-er-ing the in-dices of the co-vari-ant Levi-Civita ten-sor gives $[]\OML/cmm/m/it/10.95 ^^O[]$ 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1108--1109
+Underfull \hbox (badness 10000) in paragraph at lines 1109--1110
 
  []
 
 
 
 [22]
-Underfull \hbox (badness 10000) in paragraph at lines 1124--1129
+Underfull \hbox (badness 10000) in paragraph at lines 1125--1130
 
  []
 
 
 
 [23]
-Overfull \hbox (2.29668pt too wide) in paragraph at lines 1187--1188
+Overfull \hbox (2.29668pt too wide) in paragraph at lines 1188--1189
 [][]\OT1/cmr/bx/n/10.95 Proposition 7.48. []\OT1/cmr/m/n/10.95 In an pseudo-orthonormal ba-sis $\OT1/cmr/bx/n/10.95 b$ \OT1/cmr/m/n/10.95 with re-spect to a met-ric $\OML/cmm/m/it/10.95 g$ \OT1/cmr/m/n/10.95 on an $\OML/cmm/m/it/10.95 n$\OT1/cmr/m/n/10.95 -dimensional
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1195--1198
+Underfull \hbox (badness 10000) in paragraph at lines 1196--1199
 
  []
 
 
-Overfull \hbox (4.1971pt too wide) detected at line 1204
+Overfull \hbox (4.1971pt too wide) detected at line 1205
 []
  []
 
 
 
 [24]
-Underfull \hbox (badness 10000) in paragraph at lines 1229--1234
+Underfull \hbox (badness 10000) in paragraph at lines 1230--1235
 
  []
+
+Excluding 'comment' comment. Excluding 'comment' comment.
+
+LaTeX Warning: Hyper reference `groupdef' on page 25 undefined on input line 1694.
 
 
 
 [25]
-Overfull \hbox (6.7032pt too wide) in paragraph at lines 1278--1283
-\OT1/cmr/m/n/10.95 group $\OML/cmm/m/it/10.95 SL\OT1/cmr/m/n/10.95 (2\OML/cmm/m/it/10.95 ; \U/msb/m/n/10.95 C\OT1/cmr/m/n/10.95 )$[][][] on your ba-sis. Thus, a \OT1/cmr/m/it/10.95 Lorentz ten-sor \OT1/cmr/m/n/10.95 is one that trans-forms like $\OML/cmm/m/it/10.95 T[]\OT1/cmr/m/n/10.95 [^^C(\OML/cmm/m/it/10.95 g\OT1/cmr/m/n/10.95 )\OT1/cmr/bx/n/10.95 b[]\OT1/cmr/m/n/10.95 ]$
- []
 
+[26] Excluding 'comment' comment.
 
-
-[26]
-
-[27]
-Overfull \hbox (1.07419pt too wide) detected at line 1376
-[]
- []
-
-
-
-[28]
-
-[29] Excluding 'comment' comment.
-LaTeX Font Info:    Trying to load font information for U+euf on input line 1502.
- (/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/ueuf.fd
-File: ueuf.fd 2013/01/14 v3.01 Euler Fraktur
-)
-Underfull \hbox (badness 10000) in paragraph at lines 1496--1503
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 1496--1503
-
- []
-
-
-
-[30]
-Underfull \hbox (badness 10000) in paragraph at lines 1545--1547
-
- []
-
-
-
-[31{/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
-
-[32]
-Underfull \hbox (badness 10000) in paragraph at lines 1640--1644
-
- []
-
-
-
-[33]
-Underfull \hbox (badness 10000) in paragraph at lines 1669--1677
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 1669--1677
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 1669--1677
-
- []
-
-
-
-[34]
-
-[35] Excluding 'comment' comment.
-
-[36] (./main.aux)
+[27] (./main.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
  ***********
+
+
+LaTeX Warning: There were undefined references.
+
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 2CD80C796313069B06D7CE6B0D490953;4352.
+(rerunfilecheck)             Checksum: 9F6CC02E603F40669D32376ABA566282;2947.
 Package logreq Info: Writing requests to 'main.run.xml'.
 \openout1 = `main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 29855 strings out of 473190
- 574456 string characters out of 5715801
- 1393810 words of memory out of 5000000
- 52356 multiletter control sequences out of 15000+600000
- 574869 words of font info for 97 fonts, out of 8000000 for 9000
+ 29601 strings out of 473190
+ 569677 string characters out of 5715801
+ 1388511 words of memory out of 5000000
+ 52197 multiletter control sequences out of 15000+600000
+ 572668 words of font info for 88 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 116i,18n,121p,1040b,1158s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbsy10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/euler/eufm10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb>
-Output written on main.pdf (36 pages, 478122 bytes).
+ 116i,18n,121p,1040b,803s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbsy10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (27 pages, 391525 bytes).
 PDF statistics:
- 852 PDF objects out of 1000 (max. 8388607)
- 752 compressed objects within 8 object streams
- 308 named destinations out of 1000 (max. 500000)
- 245 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 636 PDF objects out of 1000 (max. 8388607)
+ 555 compressed objects within 6 object streams
+ 223 named destinations out of 1000 (max. 500000)
+ 173 words of extra memory for PDF output out of 10000 (max. 10000000)
 
